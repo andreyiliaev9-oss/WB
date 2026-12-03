@@ -16,6 +16,11 @@
  */
 
 // ====================== КОНФИГ ======================
+// ======= ВПИШИТЕ СЮДА ТОКЕН БОТА (один раз) =======
+var MY_BOT_TOKEN = ''; // ← вставьте токен от @BotFather между кавычками
+var MY_ADMIN_ID = 8141670312; // ← ваш Telegram ID (уже вписан)
+// ===================================================
+
 function getConfig() {
   return {
     ADMIN_IDS: [8141670312],
@@ -521,6 +526,25 @@ function setupWebhook(url) {
   return r;
 }
 function getWebhookInfo() { return tgApi('getWebhookInfo', {}); }
+
+// ====================== ЗАПУСК В ОДИН КЛИК ======================
+// Шаг 1: впишите токен в MY_BOT_TOKEN вверху файла, выберите init → ▶ Выполнить.
+function init() {
+  if (!MY_BOT_TOKEN) throw new Error('Впишите токен бота в MY_BOT_TOKEN в самом начале файла!');
+  setToken(MY_BOT_TOKEN);
+  setAdmin(MY_ADMIN_ID);
+  Logger.log('✅ Токен сохранён, админ: ' + MY_ADMIN_ID);
+}
+// Шаг 2: после «Развернуть → Веб-приложение» выберите initWebhook → ▶ Выполнить.
+// URL определяется автоматически, вручную ничего копировать не нужно.
+function initWebhook() {
+  var url = ScriptApp.getService().getUrl();
+  if (!url) throw new Error('Сначала опубликуйте веб-приложение: Развернуть → Новое развёртывание → Веб-приложение.');
+  var r = setupWebhook(url);
+  Logger.log('✅ Webhook установлен: ' + url + ' → ' + JSON.stringify(r));
+}
+// Проверка: выберите checkWebhook → ▶, затем смотрите Журнал (Ctrl+Enter).
+function checkWebhook() { Logger.log(JSON.stringify(getWebhookInfo())); }
 
 // ====================== API ДЛЯ MINI APP (google.script.run) ======================
 function _auth(initData) { var p = validateInitData(initData); if (!p) return null; var user = JSON.parse(p.user || '{}'); if (!isAdmin(parseInt(user.id, 10))) return null; return user; }
