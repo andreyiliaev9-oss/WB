@@ -1,0 +1,11 @@
+services:
+  perspectiva:
+    build: .
+    container_name: perspectiva-anti-spam
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"   # admin Mini App (expose behind HTTPS / reverse proxy)
+    volumes:
+      - ./data:/app/data

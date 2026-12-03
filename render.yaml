@@ -1,0 +1,58 @@
+# Render one-click blueprint for PERSPECTIVA ANTI-SPAM.
+# Deploys two free services: a web service (admin Mini App) and a
+# background worker (the moderation bot). Secrets (BOT_TOKEN, ADMIN_IDS,
+# MINI_APP_URL, ADMIN_SECRET) are NOT stored here — set them in the
+# Render dashboard when prompted.
+#
+# NOTE on storage: the free plan has an ephemeral filesystem, so the
+# SQLite DB (rules/violations history) resets on each deploy. Default
+# rules are re-seeded automatically. For durable storage mount a Render
+# Disk at /app/data on BOTH services, or use Hugging Face Spaces / a VM.
+
+services:
+  - type: web
+    name: perspectiva-admin
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    startCommand: python -m perspectiva.admin
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        generateValue: true
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_IDS
+        sync: false
+      - key: MINI_APP_URL
+        sync: false
+      - key: ADMIN_SECRET
+        sync: false
+      - key: AI_PROVIDER
+        value: local
+      - key: FLOOD_MESSAGES
+        value: "5"
+      - key: FLOOD_WINDOW
+        value: "10"
+      - key: MASS_JOIN_LIMIT
+        value: "8"
+
+  - type: worker
+    name: perspectiva-bot
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    startCommand: python -m perspectiva.bot
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_IDS
+        sync: false
+      - key: AI_PROVIDER
+        value: local
+      - key: FLOOD_MESSAGES
+        value: "5"
+      - key: FLOOD_WINDOW
+        value: "10"
+      - key: MASS_JOIN_LIMIT
+        value: "8"

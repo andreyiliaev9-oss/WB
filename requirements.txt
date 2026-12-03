@@ -1,0 +1,15 @@
+# --- Core bot ---
+python-telegram-bot>=20.7
+
+# --- Admin Mini App (web backend) ---
+flask>=3.0
+werkzeug>=3.0
+
+# --- Config / env ---
+python-dotenv>=1.0
+
+# --- AI provider (optional, also used for local heuristics if needed) ---
+requests>=2.31
+
+# --- Misc ---
+
