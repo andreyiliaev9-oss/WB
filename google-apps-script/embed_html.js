@@ -16,7 +16,10 @@ if (b < 0 || e < 0 || e < b) { console.error('маркеры MINI_APP_HTML не 
 // разрезание строки в любом месте безопасно
 const json = JSON.stringify(html);
 const chunks = [];
-for (let i = 0; i < json.length; i += 2000) chunks.push('    ' + JSON.stringify(json.slice(i, i + 2000)));
+// КАЖДЫЙ кусок кодируем отдельно из ИСХОДНОГО html (один JSON.stringify на кусок!).
+// Двойное кодирование ломало содержимое (литеральные \" и \n) → GAS отвечал
+// "Неверный формат (содержимое HTML…)".
+for (let i = 0; i < html.length; i += 2000) chunks.push('    ' + JSON.stringify(html.slice(i, i + 2000)));
 const block = BEGIN + ' (автогенерация из index.html: node embed_html.js) =====\n'
   + '// Правили index.html → снова запустите: node embed_html.js\n'
   + 'var MINI_APP_HTML =\n' + chunks.join(' +\n') + ';\n' + END;

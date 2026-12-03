@@ -179,7 +179,12 @@ ok(X.apiLog(initData).ok === true && Array.isArray(X.apiLog(initData).events), '
 console.log('== 12. doGet (health + панель) ==');
 ok(X.doGet({ parameter: { action: 'health' } }).text === 'ok', 'health → ok');
 const page = X.doGet({});
-ok(page.html && page.html.length > 5000 && page.html.indexOf('PERSPECTIVA') !== -1, 'панель отдаёт встроенный HTML', (page.html || '').length + ' симв.');
+const expectedHtml = fs.readFileSync(require('path').join(__dirname, 'index.html'), 'utf8');
+ok(page.html === expectedHtml, 'панель отдаёт HTML, побайтово равный index.html', (page.html || '').length + ' симв.');
+// /start в личке → бот отвечает
+tgCalls.length = 0;
+X.doPost({ postData: { contents: JSON.stringify({ update_id: 999, message: { message_id: 1, chat: { id: 8141670312, type: 'private' }, from: { id: 8141670312, is_bot: false, first_name: 'A' }, text: '/start' } }) } });
+ok(tgCalls.some(c => c.url.includes('sendMessage') && c.payload.text.includes('PERSPECTIVA')), 'команда /start в личке → приветствие');
 
 console.log('== 13. buildPlan (лестница наказаний) ==');
 const plan5 = X.buildPlan({ action: 'delete', extra_action: 'ban', severity: 5, timeout_min: 0 }, 0);
