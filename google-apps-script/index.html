@@ -6,41 +6,120 @@
 <title>PERSPECTIVA ANTI-SPAM</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  :root{--bg:#0e1621;--panel:#17212b;--panel2:#1d2a38;--accent:#2ea6ff;--text:#e9edf0;--muted:#7f8fa4;--ok:#3ecf6b;--warn:#ffb020;--bad:#ff5c5c;--line:#26384a}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
-  header{position:sticky;top:0;background:var(--panel);padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;z-index:5}
-  header h1{font-size:16px;margin:0;font-weight:600}
-  header .badge{margin-left:auto;font-size:12px;color:var(--muted)}
-  nav{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:46px;z-index:4}
-  nav button{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px 11px;border-radius:9px;white-space:nowrap;cursor:pointer;font-size:13px}
-  nav button.active{background:var(--accent);border-color:var(--accent);color:#04121f;font-weight:600}
-  main{padding:14px;max-width:980px;margin:0 auto}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-  h2{font-size:15px;margin:0 0 10px}
-  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  input,select,textarea{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-size:13px;min-width:0}
-  input{flex:1}
-  button.act{background:var(--accent);border:none;color:#04121f;font-weight:600;padding:8px 12px;border-radius:8px;cursor:pointer}
-  button.ghost{background:transparent;border:1px solid var(--line);color:var(--text);padding:7px 10px;border-radius:8px;cursor:pointer}
-  button.danger{background:var(--bad);border:none;color:#fff;padding:7px 10px;border-radius:8px;cursor:pointer}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-  th{color:var(--muted);font-weight:500}
-  .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:12px}
-  .on{background:rgba(62,207,107,.15);color:var(--ok)}.off{background:rgba(127,143,164,.15);color:var(--muted)}
-  .sev1{background:rgba(46,166,255,.15);color:var(--accent)}.sev3{background:rgba(255,176,32,.15);color:var(--warn)}.sev5{background:rgba(255,92,92,.15);color:var(--bad)}
-  .muted{color:var(--muted)}.scroll{overflow-x:auto}
-  .stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
-  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}.stat b{font-size:20px;display:block}
-  .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:10px;opacity:0;transition:.3s;z-index:9}
-  .toast.show{opacity:1}.hint{color:var(--muted);font-size:12px;margin:4px 0 10px}
+  :root{
+    --bg:#0b1220; --panel:#141c2e; --panel2:#1c2740; --line:#253352;
+    --accent:#3d8bff; --accent2:#7c5cff; --text:#eaf0fb; --muted:#8496b5;
+    --ok:#3ecf6b; --warn:#ffb020; --orange:#ff8a3d; --bad:#ff5c6c;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.45;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  /* Шапка */
+  .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:11px;padding:12px 16px;background:linear-gradient(135deg,#16213c,#101a30 60%);border-bottom:1px solid var(--line)}
+  .logo{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 4px 14px rgba(61,139,255,.35)}
+  .top h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.4px}
+  .top .sub{font-size:11px;color:var(--muted)}
+  .top .badge{margin-left:auto;font-size:11px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);padding:4px 9px;border-radius:20px;white-space:nowrap}
+  main{padding:14px 14px 8px;max-width:760px;margin:0 auto}
+  /* Нижнее меню */
+  .tabbar{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;background:rgba(16,24,44,.97);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(8px)}
+  .tabbar button{flex:1;background:none;border:none;color:var(--muted);font-size:10px;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;cursor:pointer;border-radius:10px}
+  .tabbar button .ic{font-size:19px;line-height:1}
+  .tabbar button.active{color:var(--accent)}
+  .tabbar button.active .ic{transform:translateY(-1px) scale(1.12)}
+  /* Карточки */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+  .card.tight{padding:12px}
+  h2{font-size:16px;margin:0 0 4px;font-weight:700}
+  .sec{display:flex;align-items:center;gap:8px;margin:18px 2px 10px}
+  .sec h2{margin:0}
+  .sec .cnt{font-size:12px;color:var(--muted);background:var(--panel2);padding:2px 8px;border-radius:10px}
+  .sec .sp{flex:1}
+  /* Кнопки */
+  button{font-family:inherit}
+  .btn{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;font-weight:600;font-size:14px;padding:11px 16px;border-radius:12px;cursor:pointer;box-shadow:0 4px 12px rgba(61,139,255,.3)}
+  .btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--text);box-shadow:none;font-weight:500}
+  .btn.danger{background:rgba(255,92,108,.14);border:1px solid rgba(255,92,108,.4);color:var(--bad);box-shadow:none;font-weight:600}
+  .btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+  .btn.blk{width:100%}
+  /* Формы */
+  input,select,textarea{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 12px;font-size:15px;font-family:inherit;min-width:0;width:100%}
+  input:focus,select:focus{outline:none;border-color:var(--accent)}
+  label{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px}
+  /* Чипы */
+  .chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:600;white-space:nowrap}
+  .c-blue{background:rgba(61,139,255,.16);color:#6ea8ff}
+  .c-teal{background:rgba(62,207,171,.16);color:#3ecfab}
+  .c-amber{background:rgba(255,176,32,.16);color:var(--warn)}
+  .c-orange{background:rgba(255,138,61,.18);color:var(--orange)}
+  .c-red{background:rgba(255,92,108,.16);color:var(--bad)}
+  .c-gray{background:rgba(132,150,181,.14);color:var(--muted)}
+  .c-ok{background:rgba(62,207,107,.16);color:var(--ok)}
+  /* Статы */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 14px;display:flex;gap:11px;align-items:center}
+  .stat .ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+  .stat b{font-size:21px;display:block;line-height:1.1}
+  .stat span{font-size:11.5px;color:var(--muted)}
+  /* Список-карточки */
+  .item{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:9px}
+  .item .row1{display:flex;align-items:center;gap:8px}
+  .item .row1 b{font-size:14.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item .row2{font-size:13px;color:var(--muted);margin-top:6px;word-break:break-word}
+  .item .row3{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:2px 7px;color:#9fc0ff;word-break:break-all}
+  .tm{font-size:11px;color:var(--muted);margin-left:auto;white-space:nowrap}
+  /* Переключатель */
+  .sw{appearance:none;-webkit-appearance:none;width:46px;height:27px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);position:relative;cursor:pointer;flex:none;transition:.2s}
+  .sw::after{content:'';position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:var(--muted);transition:.2s}
+  .sw:checked{background:rgba(62,207,107,.25);border-color:var(--ok)}
+  .sw:checked::after{left:20px;background:var(--ok)}
+  /* Сегменты серьёзности */
+  .seg{display:flex;gap:6px}
+  .seg button{flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:10px;padding:9px 0;font-size:14px;font-weight:700;cursor:pointer}
+  .seg button.on{color:#fff}
+  .seg button.on.s1{background:#2f6fd0;border-color:#2f6fd0}
+  .seg button.on.s2{background:#2a9d8f;border-color:#2a9d8f}
+  .seg button.on.s3{background:#c98a12;border-color:#c98a12}
+  .seg button.on.s4{background:#d96a2b;border-color:#d96a2b}
+  .seg button.on.s5{background:#d64550;border-color:#d64550}
+  /* Пустое состояние */
+  .empty{text-align:center;padding:34px 16px;color:var(--muted)}
+  .empty .e{font-size:38px;margin-bottom:8px}
+  /* Шпация загрузки */
+  .skel{height:64px;border-radius:14px;background:linear-gradient(100deg,var(--panel) 40%,var(--panel2) 50%,var(--panel) 60%);background-size:200% 100%;animation:p 1s infinite;margin-bottom:9px;border:1px solid var(--line)}
+  @keyframes p{to{background-position:-200% 0}}
+  /* Низкая панель (модалка) */
+  .sheet{position:fixed;inset:0;z-index:20;display:none}
+  .sheet.open{display:block}
+  .sheet .bd{position:absolute;inset:0;background:rgba(4,8,18,.6);backdrop-filter:blur(2px)}
+  .sheet .panel{position:absolute;left:0;right:0;bottom:0;background:var(--panel);border-radius:20px 20px 0 0;border:1px solid var(--line);border-bottom:none;padding:8px 16px calc(16px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;animation:up .22s}
+  @keyframes up{from{transform:translateY(60px);opacity:.4}}
+  .sheet .grab{width:40px;height:4px;border-radius:4px;background:var(--line);margin:4px auto 10px}
+  .sheet h3{margin:2px 0 4px;font-size:16px}
+  .grid-more{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;padding:6px 0}
+  .grid-more button{background:var(--panel2);border:1px solid var(--line);border-radius:14px;color:var(--text);padding:14px 4px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-family:inherit}
+  .grid-more .ic{font-size:22px}
+  /* Тост */
+  .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 18px;border-radius:14px;opacity:0;transition:.25s;z-index:30;font-size:13.5px;pointer-events:none;max-width:86vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+  .bar{height:6px;border-radius:6px;background:var(--panel2);overflow:hidden;margin-top:7px}
+  .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--warn),var(--bad))}
+  .hint{font-size:12.5px;color:var(--muted)}
 </style>
 </head>
 <body>
-<header><h1>🛡 PERSPECTIVA ANTI-SPAM</h1><span class="badge" id="who"></span></header>
-<nav id="nav"></nav>
+<header class="top">
+  <div class="logo">🛡</div>
+  <div><h1>PERSPECTIVA</h1><div class="sub">Anti-Spam · панель модерации</div></div>
+  <span class="badge" id="who">…</span>
+</header>
 <main id="view"></main>
+<nav class="tabbar" id="tabbar"></nav>
+<div class="sheet" id="sheet" onclick="if(event.target===this.firstElementChild)closeSheet()">
+  <div class="bd"></div>
+  <div class="panel" id="sheetPanel"></div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -48,63 +127,253 @@ const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 const initData = tg ? tg.initData : (new URLSearchParams(location.search).get('initData') || '');
 
-const TABS = [['home','Главная'],['rules','Правила / Фильтры'],['violations','Нарушения'],['punishments','Наказания'],['review','Проверка'],['whitelist','Исключения'],['analytics','Аналитика'],['admins','Администраторы'],['log','Журнал']];
+const TABS = {
+  home:       {ic:'🏠', t:'Главная'},
+  rules:      {ic:'📋', t:'Правила'},
+  violations: {ic:'🚫', t:'Нарушения'},
+  punishments:{ic:'⚖️', t:'Наказания'},
+  review:     {ic:'🔍', t:'Проверка'},
+  whitelist:  {ic:'✅', t:'Исключения'},
+  analytics:  {ic:'📊', t:'Аналитика'},
+  admins:     {ic:'👮', t:'Админы'},
+  log:        {ic:'🕓', t:'Журнал'},
+};
+const PRIMARY = ['home','rules','violations','punishments'];
+const MORE = ['review','whitelist','analytics','admins','log'];
+const ACT = {delete:'Удаление', warn:'Предупреждение', mute:'Мут', ban:'Бан', notify:'Уведомление', none:'—'};
+const SEVC = {1:'c-blue',2:'c-teal',3:'c-amber',4:'c-orange',5:'c-red'};
 
 function call(fn, ...args){ return new Promise((res,rej)=>{ google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](initData, ...args); }); }
-function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
-function esc(s){return (s==null?'':String(s)).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
-function fmt(d){if(!d)return '';try{return new Date(d).toLocaleString('ru-RU')}catch(e){return d}}
-function sevClass(s){return s>=5?'sev5':s>=3?'sev3':'sev1'}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2400);}
+function esc(s){return (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmt(d){if(!d)return '—';try{return new Date(d).toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return d}}
+function sevChip(s){return '<span class="chip '+(SEVC[s]||'c-gray')+'">★ '+s+'</span>';}
+function actChip(a){const m={delete:'c-blue',warn:'c-amber',mute:'c-orange',ban:'c-red',notify:'c-teal'};return '<span class="chip '+(m[a]||'c-gray')+'">'+(ACT[a]||esc(a))+'</span>';}
+function skeleton(){return '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';}
+function empty(e,t,btn){return '<div class="empty"><div class="e">'+e+'</div><div>'+t+'</div>'+(btn||'')+'</div>';}
 
-function renderNav(active){const nav=document.getElementById('nav');nav.innerHTML='';TABS.forEach(([id,label])=>{const b=document.createElement('button');b.textContent=label;if(id===active)b.className='active';b.onclick=()=>{location.hash=id;load(id);};nav.appendChild(b);});}
-function load(id){renderNav(id);const v=document.getElementById('view');v.innerHTML='<div class="muted">Загрузка…</div>';({home:viewHome,rules:viewRules,violations:viewViolations,punishments:viewPunishments,review:viewReview,whitelist:viewWhitelist,analytics:viewAnalytics,admins:viewAdmins,log:viewLog}[id]||viewHome)(v);}
+/* ---- нижнее меню ---- */
+function renderTabbar(active){
+  const bar=document.getElementById('tabbar');bar.innerHTML='';
+  PRIMARY.concat(['__more']).forEach(id=>{
+    const b=document.createElement('button');
+    if(id==='__more'){
+      const anyMore=MORE.includes(active);
+      b.innerHTML='<span class="ic">'+(anyMore?'⋮':'⋯')+'</span>'+(anyMore?TABS[active].t:'Ещё');
+      if(anyMore)b.className='active';
+      b.onclick=openMore;bar.appendChild(b);return;
+    }
+    b.innerHTML='<span class="ic">'+TABS[id].ic+'</span>'+TABS[id].t;
+    if(id===active)b.className='active';
+    b.onclick=()=>go(id);bar.appendChild(b);
+  });
+}
+function openMore(){
+  openSheet('<div class="grab"></div><h3>Все разделы</h3><div class="grid-more">'+
+    MORE.map(id=>'<button onclick="closeSheet();go(\''+id+'\')"><span class="ic">'+TABS[id].ic+'</span>'+TABS[id].t+'</button>').join('')+'</div>');
+}
+function go(id){location.hash=id;load(id);}
+function load(id){
+  renderTabbar(id);window.scrollTo(0,0);
+  const v=document.getElementById('view');v.innerHTML=skeleton();
+  const fn={home:viewHome,rules:viewRules,violations:viewViolations,punishments:viewPunishments,review:viewReview,whitelist:viewWhitelist,analytics:viewAnalytics,admins:viewAdmins,log:viewLog}[id]||viewHome;
+  fn(v).catch(err=>{v.innerHTML='<div class="card">'+empty('⚠️','Ошибка загрузки: '+esc(err&&err.message||err))+'</div>';});
+}
 
+/* ---- модалка ---- */
+function openSheet(html){document.getElementById('sheetPanel').innerHTML='<div class="grab"></div>'+html;document.getElementById('sheet').classList.add('open');}
+function closeSheet(){document.getElementById('sheet').classList.remove('open');}
+function confirmSheet(title,text,btn,onok){
+  window._cfm=onok;
+  openSheet('<div class="grab"></div><h3>'+esc(title)+'</h3><div class="hint" style="margin-bottom:14px">'+esc(text)+'</div>'+
+    '<div style="display:flex;gap:9px"><button class="btn ghost" style="flex:1" onclick="closeSheet()">Отмена</button>'+
+    '<button class="btn danger" style="flex:1" onclick="closeSheet();window._cfm()">'+esc(btn)+'</button></div>');
+}
+
+/* ---- ГЛАВНАЯ ---- */
 async function viewHome(v){
   const [a,e]=await Promise.all([call('apiAnalytics'),call('apiLog')]);
-  const st=(a.stats)||{};
-  v.innerHTML=`<div class="stat-grid">
-    <div class="stat"><b>${st.users||0}</b>Участники</div>
-    <div class="stat"><b>${st.rules||0}</b>Активные правила</div>
-    <div class="stat"><b>${st.violations_total||0}</b>Всего нарушений</div>
-    <div class="stat"><b>${st.banned_now||0}</b>Забанено сейчас</div>
-    <div class="stat"><b>${st.muted_now||0}</b>В муте сейчас</div>
-  </div>
-  <div class="card"><h2>Последние события</h2><div class="scroll">${(e.events||[]).slice(0,15).map(r=>`<div style="padding:4px 0;border-bottom:1px solid var(--line)"><span class="muted">${fmt(r.ts)}</span> · <b>${esc(r.type)}</b> ${esc(r.details||'')}</div>`).join('')||'<div class="muted">нет</div>'}</div></div>`;
+  if(!a||!a.ok){return noAccess(v);}
+  const st=a.stats||{};
+  const muted=(st.muted_now||0)+(st.banned_now||0);
+  v.innerHTML=
+    '<div class="sec"><h2>Сводка</h2></div>'+
+    '<div class="grid2">'+
+      tile('👥','#2f6fd0',st.users||0,'участников')+
+      tile('📋','#2a9d8f',st.rules||0,'активных правил')+
+      tile('🚫','#c98a12',st.violations_total||0,'нарушений')+
+      tile('🔇','#d64550',muted,'в муте/бане')+
+    '</div>'+
+    '<div class="sec"><h2>События</h2><span class="sp"></span><button class="btn ghost sm" onclick="go(\'log\')">Весь журнал</button></div>'+
+    ((e&&e.events||[]).slice(0,8).map(ev=>'<div class="item tight"><div class="row1"><b>'+esc(ev.type)+'</b><span class="tm">'+fmt(ev.ts)+'</span></div><div class="row2">'+esc(ev.details||'')+'</div></div>').join('')
+      || empty('🌤','Пока тихо — нарушений не зафиксировано'));
+  function tile(ic,color,n,t){return '<div class="stat"><div class="ic" style="background:'+color+'22">'+ic+'</div><div><b>'+n+'</b><span>'+t+'</span></div></div>';}
 }
-async function viewRules(v){
-  const r=await call('apiRules');const rules=r.rules||[];
-  v.innerHTML=`<div class="card"><h2>Новое правило</h2>
-    <div class="hint">contains — слово/часть, exact — точно, starts — начало, regex, link — фрагмент URL, domain — домен.</div>
-    <div class="row" style="margin-bottom:8px"><input id="n_name" placeholder="Название"><select id="n_type"><option value="contains">contains</option><option value="exact">exact</option><option value="starts">starts</option><option value="regex">regex</option><option value="link">link</option><option value="domain">domain</option></select></div>
-    <div class="row" style="margin-bottom:8px"><input id="n_pat" placeholder="Условие / паттерн"><select id="n_act"><option value="delete">delete</option><option value="warn">warn</option><option value="mute">mute</option><option value="ban">ban</option><option value="notify">notify</option></select><select id="n_ext"><option value="none">без доп.</option><option value="warn">warn</option><option value="mute">mute</option><option value="ban">ban</option></select></div>
-    <div class="row" style="margin-bottom:8px"><input id="n_cat" placeholder="Категория" value="general" style="max-width:160px"><input id="n_sev" type="number" min="1" max="5" value="1" style="max-width:80px" title="Серьёзность (5=критично→бан)"><input id="n_timeout" type="number" min="0" value="0" style="max-width:110px" title="Мут/бан в минутах (0=постоянно)"><button class="act" onclick="addRule()">Добавить</button></div></div>
-  <div class="card scroll"><table><thead><tr><th>ID</th><th>Название</th><th>Тип</th><th>Условие</th><th>Действие</th><th>Доп.</th><th>Сер.</th><th>Статус</th><th></th></tr></thead>
-  <tbody>${(rules).map(r=>`<tr><td>${r.id}</td><td>${esc(r.name)}</td><td>${esc(r.match_type)}</td><td>${esc(r.pattern)}</td><td>${esc(r.action)}</td><td>${esc(r.extra_action)}</td><td><span class="pill ${sevClass(r.severity)}">${r.severity}</span></td><td><span class="pill ${r.enabled=='1'?'on':'off'}">${r.enabled=='1'?'вкл':'выкл'}</span></td><td class="row"><button class="ghost" onclick="toggleRule(${r.id},${r.enabled=='1'?0:1})">${r.enabled=='1'?'выкл':'вкл'}</button><button class="danger" onclick="delRule(${r.id})">✕</button></td></tr>`).join('')||'<tr><td colspan="9" class="muted">нет правил</td></tr>'}</tbody></table></div>`;
-}
-async function addRule(){const d={name:n_name.value,match_type:n_type.value,pattern:n_pat.value,action:n_act.value,extra_action:n_ext.value,category:n_cat.value,severity:+n_sev.value,timeout_min:+n_timeout.value};if(!d.pattern){toast('Укажите условие');return;}const r=await call('apiAddRule',d);if(r.ok){toast('Добавлено');load('rules');}else toast('Ошибка');}
-async function toggleRule(id,en){await call('apiToggleRule',id,!!en);load('rules');}
-async function delRule(id){if(!confirm('Удалить правило #'+id+'?'))return;await call('apiDelRule',id);load('rules');}
-async function viewViolations(v){
-  const r=await call('apiViolations',null);const rows=r.violations||[];
-  v.innerHTML=`<div class="card"><h2>Фильтр</h2><div class="row"><input id="v_uid" type="number" placeholder="ID пользователя (пусто — все)"><button class="act" onclick="load('violations')">Обновить</button></div></div>
-  <div class="card scroll"><table><thead><tr><th>Время</th><th>Юзер</th><th>Действие</th><th>Текст</th></tr></thead><tbody>${rows.map(x=>`<tr><td class="muted">${fmt(x.created_at)}</td><td>${x.user_id}</td><td>${esc(x.action_taken)}</td><td>${esc((x.message_text||'').slice(0,120))}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">нет</td></tr>'}</tbody></table></div>`;}
-async function viewPunishments(v){const r=await call('apiPunishments');const rows=r.punishments||[];v.innerHTML=`<div class="card scroll"><table><thead><tr><th>ID</th><th>Юзер</th><th>Тип</th><th>Причина</th><th>Длит.</th><th>До</th><th>Статус</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr><td>${x.id}</td><td>${x.user_id}</td><td>${esc(x.type)}</td><td>${esc(x.reason||'')}</td><td>${x.duration_min?x.duration_min+'м':'—'}</td><td class="muted">${fmt(x.expires_at)}</td><td><span class="pill ${x.revoked=='1'?'off':'on'}">${x.revoked=='1'?'отменено':'активно'}</span></td><td>${x.revoked=='1'?'':`<button class="ghost" onclick="revokePun(${x.id})">отменить</button>`}</td></tr>`).join('')||'<tr><td colspan="8" class="muted">нет</td></tr>'}</tbody></table></div>`;}
-async function revokePun(id){await call('apiRevokePun',id);toast('Отменено');load('punishments');}
-async function viewReview(v){const r=await call('apiReview');const rows=r.reviews||[];v.innerHTML=`<div class="hint">Сообщения, помеченные ИИ как подозрительные. Подтвердите или отклоните.</div><div class="card scroll"><table><thead><tr><th>Время</th><th>Юзер</th><th>Увер.</th><th>Причины</th><th>Текст</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr><td class="muted">${fmt(x.created_at)}</td><td>${x.user_id}</td><td>${x.confidence}</td><td class="muted">${esc(x.reasons||'')}</td><td>${esc((x.message_text||'').slice(0,120))}</td><td class="row"><button class="act" onclick="decide(${x.id},true)">спам</button><button class="ghost" onclick="decide(${x.id},false)">нет</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">очередь пуста</td></tr>'}</tbody></table></div>`;}
-async function decide(id,spam){await call('apiReviewDecide',id,spam);load('review');}
-async function viewWhitelist(v){const r=await call('apiWhitelist');const rows=r.whitelist||[];v.innerHTML=`<div class="card"><h2>Добавить в белый список</h2><div class="row"><input id="wl_id" placeholder="ID пользователя" type="number"><input id="wl_note" placeholder="Заметка"><button class="act" onclick="addWL()">Добавить</button></div></div><div class="card scroll"><table><thead><tr><th>ID</th><th>Кем</th><th>Когда</th><th>Заметка</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr><td>${x.user_id}</td><td>${x.added_by||''}</td><td class="muted">${fmt(x.added_at)}</td><td>${esc(x.note||'')}</td><td><button class="danger" onclick="delWL(${x.user_id})">✕</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">пусто</td></tr>'}</tbody></table></div>`;}
-async function addWL(){const id=+wl_id.value;if(!id){toast('Укажите ID');return;}await call('apiAddWhitelist',id,wl_note.value);toast('Добавлено');load('whitelist');}
-async function delWL(id){await call('apiDelWhitelist',id);load('whitelist');}
-async function viewAnalytics(v){const r=await call('apiAnalytics');const st=r.stats||{};v.innerHTML=`<div class="stat-grid"><div class="stat"><b>${st.users||0}</b>Участники</div><div class="stat"><b>${st.rules||0}</b>Активные правила</div><div class="stat"><b>${st.violations_total||0}</b>Всего нарушений</div><div class="stat"><b>${st.banned_now||0}</b>Забанено</div><div class="stat"><b>${st.muted_now||0}</b>В муте</div></div><div class="card"><h2>ИИ-провайдер</h2><div class="muted">${esc(st.ai||'')}</div></div>`;}
-async function viewAdmins(v){const r=await call('apiAdmins');v.innerHTML=`<div class="card scroll"><table><thead><tr><th>ID</th><th>Роль</th></tr></thead><tbody>${(r.admins||[]).map(a=>`<tr><td>${a.user_id}</td><td>${esc(a.role)}</td></tr>`).join('')||'<tr><td colspan="2" class="muted">нет</td></tr>'}</tbody></table></div>`;}
-async function viewLog(v){const r=await call('apiLog');v.innerHTML=`<div class="card scroll"><table><thead><tr><th>Время</th><th>Тип</th><th>Юзер</th><th>Детали</th></tr></thead><tbody>${(r.events||[]).map(e=>`<tr><td class="muted">${fmt(e.ts)}</td><td>${esc(e.type)}</td><td>${e.user_id||''}</td><td class="muted">${esc(e.details||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">пусто</td></tr>'}</tbody></table></div>`;}
+function noAccess(v){document.getElementById('who').textContent='нет доступа';v.innerHTML='<div class="card">'+empty('🔒','Панель доступна только администраторам.<br>Открывайте её кнопкой 🛡 в боте.')+'</div>';}
 
+/* ---- ПРАВИЛА ---- */
+let lastRules=[];
+async function viewRules(v){
+  const r=await call('apiRules');
+  if(!r||!r.ok){return noAccess(v);}
+  lastRules=r.rules||[];
+  v.innerHTML='<div class="sec"><h2>Правила</h2><span class="cnt">'+lastRules.length+'</span><span class="sp"></span>'+
+    '<button class="btn sm" onclick="ruleForm()">＋ Правило</button></div>'+
+    (lastRules.length?lastRules.map(ruleCard).join(''):empty('📋','Правил ещё нет.<br>Создайте первое — и бот начнёт фильтровать.','<br><button class="btn" style="margin-top:12px" onclick="ruleForm()">＋ Создать правило</button>'));
+}
+function ruleCard(r){
+  return '<div class="item"><div class="row1"><b>'+esc(r.name)+'</b>'+
+    '<input type="checkbox" class="sw" '+(r.enabled==1?'checked':'')+' onchange="toggleRule('+r.id+',this.checked)" /></div>'+
+    '<div class="row3"><span class="chip c-gray">'+esc(r.match_type)+'</span><span class="mono">'+esc(r.pattern)+'</span></div>'+
+    '<div class="row3">'+actChip(r.action)+(r.extra_action&&r.extra_action!=='none'?actChip(r.extra_action):'')+sevChip(r.severity)+
+      (r.timeout_min>0?'<span class="chip c-gray">'+(r.timeout_min>=1440?(r.timeout_min/1440)+' сут':r.timeout_min+' мин')+'</span>':'')+
+      '<span class="tm"></span><button class="btn danger sm" onclick="delRule('+r.id+')">Удалить</button></div></div>';
+}
+function ruleForm(){
+  openSheet('<div class="grab"></div><h3>Новое правило</h3>'+
+    '<label>Название</label><input id="f_name" placeholder="Например: Реклама казино" />'+
+    '<label>Тип проверки</label><select id="f_type">'+
+      '<option value="contains">contains — содержит текст</option><option value="exact">exact — точное совпадение</option>'+
+      '<option value="starts">starts — начинается с</option><option value="regex">regex — регулярка</option>'+
+      '<option value="link">link — фрагмент ссылки</option><option value="domain">domain — домен</option></select>'+
+    '<label>Условие</label><input id="f_pat" placeholder="слово, фраза или паттерн" />'+
+    '<label>Действие</label><select id="f_act">'+['delete','warn','mute','ban','notify'].map(a=>'<option value="'+a+'">'+ACT[a]+'</option>').join('')+'</select>'+
+    '<label>Дополнительное действие</label><select id="f_ext"><option value="none">без доп.</option>'+['warn','mute','ban'].map(a=>'<option value="'+a+'">'+ACT[a]+'</option>').join('')+'</select>'+
+    '<label>Серьёзность (5 — сразу бан)</label><div class="seg" id="f_sev">'+[1,2,3,4,5].map(s=>'<button data-s="'+s+'" class="s'+s+(s===1?' on':'')+'" onclick="segPick(this)">'+s+'</button>').join('')+'</div>'+
+    '<label>Длительность мута/бана</label><select id="f_to"><option value="0">навсегда</option><option value="15">15 минут</option><option value="30">30 минут</option><option value="60">1 час</option><option value="180">3 часа</option><option value="1440">1 сутки</option></select>'+
+    '<div style="height:16px"></div><button class="btn blk" onclick="saveRule()">Сохранить правило</button>');
+}
+function segPick(el){document.querySelectorAll('#f_sev button').forEach(b=>b.classList.remove('on'));el.classList.add('on');}
+async function saveRule(){
+  const d={name:document.getElementById('f_name').value,match_type:document.getElementById('f_type').value,
+    pattern:document.getElementById('f_pat').value,action:document.getElementById('f_act').value,
+    extra_action:document.getElementById('f_ext').value,
+    severity:+(document.querySelector('#f_sev .on')||{}).dataset.s||1,
+    timeout_min:+document.getElementById('f_to').value};
+  if(!d.pattern){toast('Укажите условие правила');return;}
+  const r=await call('apiAddRule',d);
+  if(r&&r.ok){closeSheet();toast('✓ Правило добавлено');load('rules');}else toast('Ошибка сохранения');
+}
+async function toggleRule(id,en){await call('apiToggleRule',id,!!en);toast(en?'Правило включено':'Правило выключено');}
+function delRule(id){confirmSheet('Удалить правило?','Правило перестанет действовать сразу.','Удалить',async()=>{await call('apiDelRule',id);toast('Удалено');load('rules');});}
+
+/* ---- НАРУШЕНИЯ ---- */
+let lastViol=[];
+async function viewViolations(v){
+  const r=await call('apiViolations',null);
+  if(!r||!r.ok){return noAccess(v);}
+  lastViol=r.violations||[];
+  v.innerHTML='<div class="sec"><h2>Нарушения</h2><span class="cnt">'+lastViol.length+'</span></div>'+
+    '<input id="vq" placeholder="🔎 Поиск по ID или тексту…" oninput="renderViol()" style="margin-bottom:10px" />'+
+    '<div id="vlist"></div>';
+  renderViol();
+}
+function renderViol(){
+  const q=(document.getElementById('vq').value||'').toLowerCase();
+  const rows=lastViol.filter(x=>!q||String(x.user_id).includes(q)||String(x.message_text||'').toLowerCase().includes(q));
+  document.getElementById('vlist').innerHTML=rows.slice(0,120).map(x=>
+    '<div class="item"><div class="row1"><b>👤 '+x.user_id+'</b><span class="tm">'+fmt(x.created_at)+'</span></div>'+
+    '<div class="row3">'+actChip(String(x.action_taken||'').split(',')[0].trim().toLowerCase().includes('бан')?'ban':String(x.action_taken||'').toLowerCase().includes('мут')?'mute':'delete')+'</div>'+
+    '<div class="row2">'+esc((x.message_text||'').slice(0,160))+'</div></div>').join('')||empty('🚫','Нарушений не найдено');
+}
+
+/* ---- НАКАЗАНИЯ ---- */
+async function viewPunishments(v){
+  const r=await call('apiPunishments');
+  if(!r||!r.ok){return noAccess(v);}
+  const rows=(r.punishments||[]).reverse();
+  v.innerHTML='<div class="sec"><h2>Наказания</h2><span class="cnt">'+rows.length+'</span></div>'+
+    (rows.map(x=>{
+      const active=x.revoked!=1;
+      const ic={mute:'🔇',ban:'⛔',warning:'⚠️'}[x.type]||'⚖️';
+      return '<div class="item"><div class="row1"><b>'+ic+' '+{mute:'Мут',ban:'Бан',warning:'Предупреждение'}[x.type]+'</b>'+
+        '<span class="chip '+(active?'c-red':'c-gray')+'">'+(active?'активно':'отменено')+'</span></div>'+
+        '<div class="row2">👤 '+x.user_id+' · '+esc(x.reason||'')+'</div>'+
+        '<div class="row2">'+fmt(x.created_at)+(x.expires_at?' → до '+fmt(x.expires_at):'')+'</div>'+
+        (active?'<div class="row3"><button class="btn ghost sm" onclick="revokePun('+x.id+')">Отменить наказание</button></div>':'')+
+        '</div>';}).join('')||empty('⚖️','Наказаний пока нет — группа чиста'));
+}
+function revokePun(id){confirmSheet('Отменить наказание?','Пользователь сможет снова писать в чат.','Отменить',async()=>{await call('apiRevokePun',id);toast('Наказание отменено');load('punishments');});}
+
+/* ---- ПРОВЕРКА (ИИ) ---- */
+async function viewReview(v){
+  const r=await call('apiReview');
+  if(!r||!r.ok){return noAccess(v);}
+  const rows=(r.reviews||[]).reverse();
+  v.innerHTML='<div class="sec"><h2>Подозрительные</h2><span class="cnt">'+rows.length+'</span></div>'+
+    '<div class="hint" style="margin:0 2px 10px">Сообщения, которые ИИ пометил как возможный спам. Ваша вердикт обучает статистику.</div>'+
+    (rows.map(x=>
+      '<div class="item"><div class="row1"><b>👤 '+x.user_id+'</b><span class="tm">'+fmt(x.created_at)+'</span></div>'+
+      '<div class="row2">'+esc((x.message_text||'').slice(0,180))+'</div>'+
+      '<div class="bar"><i style="width:'+Math.round((x.confidence||0)*100)+'%"></i></div>'+
+      '<div class="row2 hint">уверенность '+Math.round((x.confidence||0)*100)+'% · '+esc(x.reasons||'')+'</div>'+
+      '<div class="row3"><button class="btn danger sm" style="flex:1" onclick="decide('+x.id+',true)">Это спам</button>'+
+      '<button class="btn ghost sm" style="flex:1" onclick="decide('+x.id+',false)">Не спам</button></div></div>').join('')
+    ||empty('🔍','Очередь проверки пуста'));
+}
+async function decide(id,spam){await call('apiReviewDecide',id,spam);toast(spam?'Помечено как спам':'Помечено как норма');load('review');}
+
+/* ---- ИСКЛЮЧЕНИЯ ---- */
+async function viewWhitelist(v){
+  const r=await call('apiWhitelist');
+  if(!r||!r.ok){return noAccess(v);}
+  const rows=(r.whitelist||[]).reverse();
+  v.innerHTML='<div class="sec"><h2>Белый список</h2><span class="cnt">'+rows.length+'</span></div>'+
+    '<div class="card tight"><label style="margin-top:0">ID пользователя</label><input id="wl_id" type="number" placeholder="например 8141670312" />'+
+    '<label>Заметка</label><input id="wl_note" placeholder="кто это (модератор, друг…)" />'+
+    '<div style="height:12px"></div><button class="btn blk" onclick="addWL()">Добавить в исключения</button></div>'+
+    (rows.map(x=>'<div class="item"><div class="row1"><b>✅ '+x.user_id+'</b><button class="btn danger sm" onclick="delWL('+x.user_id+')">✕</button></div>'+
+      (x.note?'<div class="row2">'+esc(x.note)+'</div>':'')+'</div>').join('')||empty('✅','Список пуст'));
+}
+async function addWL(){
+  const id=+document.getElementById('wl_id').value;
+  if(!id){toast('Укажите ID пользователя');return;}
+  await call('apiAddWhitelist',id,document.getElementById('wl_note').value);
+  toast('Добавлено в исключения');load('whitelist');
+}
+function delWL(id){confirmSheet('Убрать из исключений?','Пользователь снова под действием фильтров.','Убрать',async()=>{await call('apiDelWhitelist',id);load('whitelist');});}
+
+/* ---- АНАЛИТИКА ---- */
+async function viewAnalytics(v){
+  const r=await call('apiAnalytics');
+  if(!r||!r.ok){return noAccess(v);}
+  const st=r.stats||{};
+  v.innerHTML='<div class="sec"><h2>Аналитика</h2></div><div class="grid2">'+
+    '<div class="stat"><div class="ic" style="background:#2f6fd022">👥</div><div><b>'+(st.users||0)+'</b><span>участников</span></div></div>'+
+    '<div class="stat"><div class="ic" style="background:#2a9d8f22">📋</div><div><b>'+(st.rules||0)+'</b><span>активных правил</span></div></div>'+
+    '<div class="stat"><div class="ic" style="background:#c98a1222">🚫</div><div><b>'+(st.violations_total||0)+'</b><span>всего нарушений</span></div></div>'+
+    '<div class="stat"><div class="ic" style="background:#d6455022">⛔</div><div><b>'+(st.banned_now||0)+'</b><span>в бане</span></div></div>'+
+    '<div class="stat"><div class="ic" style="background:#ff8a3d22">🔇</div><div><b>'+(st.muted_now||0)+'</b><span>в муте</span></div></div></div>'+
+    '<div class="card"><div class="row1"><b>🤖 ИИ-анализатор</b><span class="chip c-ok">'+esc(st.ai||'local')+'</span></div>'+
+    '<div class="row2 hint">Локальные эвристики: работает бесплатно, без внешних API. Спам-скор 0.55+ → удаление и предупреждение, 0.45–0.55 → уведомление админу.</div></div>';
+}
+
+/* ---- АДМИНЫ ---- */
+async function viewAdmins(v){
+  const r=await call('apiAdmins');
+  if(!r||!r.ok){return noAccess(v);}
+  v.innerHTML='<div class="sec"><h2>Администраторы</h2></div>'+
+    (r.admins||[]).map(a=>'<div class="item"><div class="row1"><b>👮 '+a.user_id+'</b><span class="chip c-blue">'+esc(a.role)+'</span></div></div>').join('')+
+    '<div class="hint" style="margin:4px 2px">Кто добавлен функцией setAdmin / init. Управление правами — в коде проекта.</div>';
+}
+
+/* ---- ЖУРНАЛ ---- */
+async function viewLog(v){
+  const r=await call('apiLog');
+  if(!r||!r.ok){return noAccess(v);}
+  const ev=(r.events||[]).slice(-100).reverse();
+  v.innerHTML='<div class="sec"><h2>Журнал событий</h2><span class="cnt">'+ev.length+'</span></div>'+
+    (ev.map(e=>'<div class="item tight"><div class="row1"><b>'+esc(e.type)+'</b><span class="tm">'+fmt(e.ts)+'</span></div>'+
+      (e.details?'<div class="row2">'+esc(e.details)+'</div>':'')+'</div>').join('')||empty('🕓','Журнал пуст'));
+}
+
+/* ---- старт ---- */
 call('apiAdmins').then(a=>{
-  if(a&&a.ok){document.getElementById('who').textContent='админ · '+((a.admins&&a.admins[0]&&a.admins[0].user_id)||'');}
-  else showNoAccess();
-}).catch(showNoAccess);
-function showNoAccess(){document.getElementById('view').innerHTML='<div class="card">⛔ Нет доступа. Откройте панель из Telegram-бота (кнопка «Админ-панель»).</div>';}
-const id=(location.hash||'#home').slice(1);load(TABS.find(t=>t[0]===id)?id:'home');
+  if(a&&a.ok){document.getElementById('who').textContent='админ · '+(((a.admins||[])[0]||{}).user_id||'');}
+  else return noAccess(document.getElementById('view'));
+  const h=(location.hash||'#home').slice(1);
+  load(TABS[h]?h:'home');
+}).catch(()=>noAccess(document.getElementById('view')));
 </script>
 </body>
 </html>
