@@ -527,8 +527,12 @@ function doPost(e) {
   } catch (err) { Logger.log('doPost error: ' + err); }
   return ContentService.createTextOutput('ok');
 }
+var APP_VERSION = '2'; // обновляется при изменениях; проверка: /exec?action=diag
+
 function doGet(e) {
-  if (e && e.parameter && e.parameter.action === 'health') return ContentService.createTextOutput('ok');
+  var p = (e && e.parameter) || {};
+  if (p.action === 'health') return ContentService.createTextOutput('ok');
+  if (p.action === 'diag') return ContentService.createTextOutput(JSON.stringify({ app: 'perspectiva', version: APP_VERSION, token_set: !!getToken() }));
   try { HtmlService.setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL); } catch (err) {}
   return HtmlService.createHtmlOutput(MINI_APP_HTML).setTitle('PERSPECTIVA ANTI-SPAM');
 }
