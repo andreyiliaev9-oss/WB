@@ -57,7 +57,12 @@ const ssFake = {
 const SpreadsheetApp = { create: name => { sheetsById.__name = name; return ssFake; }, openById: () => ssFake };
 const Logger = { log: (...a) => console.log('LOG:', ...a) };
 const ContentService = { createTextOutput: s => ({ text: s }) };
-const HtmlService = { createHtmlOutputFromFile: f => ({ file: f, setTitle(t) { this.title = t; return this; } }) };
+const HtmlService = {
+  createHtmlOutputFromFile: f => ({ file: f, setTitle(t) { this.title = t; return this; } }),
+  createHtmlOutput: h => ({ html: h, setTitle(t) { this.title = t; return this; } }),
+  setXFrameOptionsMode() {},
+  XFrameOptionsMode: { ALLOWALL: 1 },
+};
 
 // ---------- ЗАГРУЗКА КОДА ----------
 const code = fs.readFileSync(require('path').join(__dirname, 'Code.js'), 'utf8');
@@ -173,7 +178,8 @@ ok(X.apiLog(initData).ok === true && Array.isArray(X.apiLog(initData).events), '
 
 console.log('== 12. doGet (health + панель) ==');
 ok(X.doGet({ parameter: { action: 'health' } }).text === 'ok', 'health → ok');
-ok(X.doGet({}).file === 'index', 'панель отдаёт index.html');
+const page = X.doGet({});
+ok(page.html && page.html.length > 5000 && page.html.indexOf('PERSPECTIVA') !== -1, 'панель отдаёт встроенный HTML', (page.html || '').length + ' симв.');
 
 console.log('== 13. buildPlan (лестница наказаний) ==');
 const plan5 = X.buildPlan({ action: 'delete', extra_action: 'ban', severity: 5, timeout_min: 0 }, 0);
