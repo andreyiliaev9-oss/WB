@@ -73,6 +73,7 @@
 | Компонент | Где живёт |
 |---|---|
 | Логика модерации | `Code.gs` (Apps Script) |
+| Интерфейс (источник правок) | `miniapp/index.html` + `miniapp/styles.css` + `miniapp/app.js` — как в FINTEX: отдельные HTML/CSS/JS в репозитории. Сборка в деплой-файл: `node google-apps-script/build.js` |
 | Админ-панель Mini App | HTML встроен в `Code.js` (`MINI_APP_HTML`) → отдаётся через `doGet` |
 | Данные (правила, нарушения, наказания, белый список, юзеры, журнал) | Google Таблица **PERSPECTIVA_ANTISPAM_DB** (создаётся автоматически на вашем Диске при первом сообщении/запуске) |
 | Токен бота | Script Properties (не в коде) |

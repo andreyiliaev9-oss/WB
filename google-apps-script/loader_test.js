@@ -5,7 +5,7 @@ const fs = require('fs'), vm = require('vm'), path = require('path');
 const DIR = path.join(__dirname);
 const loader = fs.readFileSync(path.join(DIR, 'loader.js'), 'utf8');
 const remoteCode = fs.readFileSync(path.join(DIR, 'Code.js'), 'utf8');
-const expectedHtml = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8');
+const expectedHtml = fs.readFileSync(path.join(DIR, '..', 'miniapp', 'dist', 'index.html'), 'utf8');
 
 let fails = 0;
 function ok(cond, name, extra) {
@@ -86,14 +86,14 @@ ok(driveFiles['perspectiva_code_cache.js']._c.length > 1000, 'Drive-файл с 
 
 console.log('== C. Обновление: GitHub отдал новую версию ==');
 fetchLog = [];
-const newer = remoteCode.replace("var APP_VERSION = '3';", "var APP_VERSION = '4';");
+const newer = remoteCode.replace("var APP_VERSION = '5';", "var APP_VERSION = '6';");
 githubContent = newer;
 props.REMOTE_CODE_TS = String(Date.now() - 2 * 3600 * 1000); // час+ назад → пора обновиться
 delete cacheStore.pcode; // 10-минутный кэш тоже истёк
 let C = execution();
 const pageC = C.doGet({});
 ok(pageC.html === expectedHtml, 'панель по-прежнему верна');
-ok(C._impl.APP_VERSION === '4', 'версия обновилась до v4', 'v' + C._impl.APP_VERSION);
+ok(C._impl.APP_VERSION === '6', 'версия обновилась до v6', 'v' + C._impl.APP_VERSION);
 ok(fetchLog.length >= 1, 'GitHub запрошен (истёк час)');
 
 console.log('== D. GitHub недоступен → работает сохранённая копия ==');
@@ -103,7 +103,7 @@ props.REMOTE_CODE_TS = String(Date.now() - 2 * 3600 * 1000);
 let D = execution();
 const pageD = D.doGet({});
 ok(pageD && pageD.html === expectedHtml, 'fallback на Drive-копию при сбое GitHub');
-ok(D._impl.APP_VERSION === '4', 'версия осталась v4');
+ok(D._impl.APP_VERSION === '6', 'версия осталась v6');
 
 console.log('== E. initWebhook через загрузчик ==');
 githubStatus = 200; githubContent = remoteCode;

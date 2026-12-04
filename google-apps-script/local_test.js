@@ -179,7 +179,7 @@ ok(X.apiLog(initData).ok === true && Array.isArray(X.apiLog(initData).events), '
 console.log('== 12. doGet (health + панель) ==');
 ok(X.doGet({ parameter: { action: 'health' } }).text === 'ok', 'health → ok');
 const page = X.doGet({});
-const expectedHtml = fs.readFileSync(require('path').join(__dirname, 'index.html'), 'utf8');
+const expectedHtml = fs.readFileSync(require('path').join(__dirname, '..', 'miniapp', 'dist', 'index.html'), 'utf8');
 ok(page.html === expectedHtml, 'панель отдаёт HTML, побайтово равный index.html', (page.html || '').length + ' симв.');
 // /start в личке → бот отвечает
 tgCalls.length = 0;

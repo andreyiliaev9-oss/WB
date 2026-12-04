@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>PERSPECTIVA — Защита чата</title>
+<meta name="theme-color" content="#061c12" />
+<meta name="color-scheme" content="dark light" />
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div id="splash">
+  <svg class="art" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sh1" x1="20" y1="18" x2="100" y2="105" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#b5d975"/><stop offset="1" stop-color="#2c7338"/>
+      </linearGradient>
+      <linearGradient id="sh2" x1="35" y1="30" x2="88" y2="92" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#deedc8"/><stop offset="1" stop-color="#4b8836"/>
+      </linearGradient>
+    </defs>
+    <path d="M60 8 L100 24 V58 C100 84 84 102 60 112 C36 102 20 84 20 58 V24 Z" fill="url(#sh1)"/>
+    <path d="M60 22 L88 33 V58 C88 77 76 91 60 99 C44 91 32 77 32 58 V33 Z" fill="url(#sh2)" opacity=".85"/>
+    <path d="M46 60 L56 71 L76 47" stroke="#163b20" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div class="wordmark">PERSPECTIVA <span>Защита сообщества</span></div>
+  <h1>Анти-спам панель</h1>
+  <div class="tag">Модерация группы «Екатеринбург — Перспективная» без ваших усилий</div>
+  <div class="st" id="splashSt"><span class="dot"></span> Проверяем доступ…</div>
+</div>
+
+<header class="top">
+  <div class="orb">P</div>
+  <div>
+    <div class="wordmark">PERSPECTIVA <span>Anti-Spam</span></div>
+    <div class="sub" id="who">…</div>
+  </div>
+  <span class="badge" id="ver">v?</span>
+</header>
+<main id="view"></main>
+<nav class="tabbar" id="tabbar"></nav>
+<div class="sheet" id="sheet" onclick="if(event.target===this.firstElementChild)closeSheet()">
+  <div class="bd"></div>
+  <div class="panel" id="sheetPanel"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
