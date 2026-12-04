@@ -36,4 +36,40 @@ const block = BEGIN + ' (автосборка: node google-apps-script/build.js 
   + 'var MINI_APP_HTML =\n' + chunks.join(' +\n') + ';\n' + END;
 code = code.slice(0, b) + block + code.slice(e + END.length);
 fs.writeFileSync(codePath, code);
+// 3) файл-установщик для downloads/ (как FINTEX-Code.gs в репозитории Fintex):
+//    полный бэкенд + встроенный интерфейс, токен ОБЕЗЛИЧЕН (вставляется пользователем
+//    через Script Properties или строку CONFIG_BOT_TOKEN).
+const INSTALL_HEADER = `/**
+ * PERSPECTIVA ANTI-SPAM v7 — файл-установщик (аналог FINTEX-Code.gs).
+ *
+ * УСТАНОВКА — 5 минут, бесплатно, без карты и сервера:
+ *   1) script.google.com → «Новый проект» → вставьте ВЕСЬ этот файл в Код.gs → Ctrl+S.
+ *   2) Токен бота — любой из двух вариантов:
+ *        A) в строке CONFIG_BOT_TOKEN ниже вставьте токен между кавычками; или
+ *        Б) ⚙ Настройки проекта → Свойства скрипта → добавьте свойство
+ *           BOT_TOKEN = <токен>   (вариант Б не требует правки кода).
+ *      Ваш Telegram ID уже вписан (CONFIG_ADMIN_ID).
+ *   3) Развернуть → Новое развёртывание → Веб-приложение
+ *      («Выполнять как: я», «Кому доступно: все») → Развернуть.
+ *   4) Откройте ссылку …/exec один раз в браузере — бот САМ сохранит токен
+ *      и зарегистрирует webhook (никакие функции вручную запускать не нужно).
+ *   5) BotFather → /mybots → ваш бот → Bot Settings → Menu Button →
+ *      отправьте ту же ссылку …/exec (кнопка 🛡 откроет админ-панель).
+ *   6) Добавьте бота администратором в группу: права «удалять сообщения»,
+ *      «блокировать», «ограничивать», «приглашать».
+ *
+ * ОБНОВЛЕНИЕ: вставьте новый файл поверх старого (Ctrl+A → Ctrl+V) →
+ * Развернуть → Управление развертываниями → ✏ → «Новая версия». Ссылка не меняется.
+ *
+ * Хранение: Google Таблица PERSPECTIVA_ANTISPAM_DB (создаётся сама на вашем Диске).
+ */
+`;
+let installer = code.replace(/^var CONFIG_BOT_TOKEN = .*$/m, "var CONFIG_BOT_TOKEN = ''; // ← вариант A: вставьте токен между кавычками (или вариант Б: свойство BOT_TOKEN, см. шапку)");
+const oldHeader = installer.slice(installer.indexOf('/**'), installer.indexOf('*/\n') + 3);
+installer = INSTALL_HEADER + installer.slice(oldHeader.length);
+const downloads = path.join(ROOT, 'downloads');
+fs.mkdirSync(downloads, { recursive: true });
+fs.writeFileSync(path.join(downloads, 'PERSPECTIVA-Code.gs'), installer);
+fs.writeFileSync(path.join(downloads, 'PERSPECTIVA-Code.txt'), installer);
+console.log('✓ установщик: downloads/PERSPECTIVA-Code.gs / .txt (' + installer.length + ' симв.)');
 console.log('✓ собрано: miniapp/dist/index.html (' + assembled.length + ' симв.) и встроено в Code.js');

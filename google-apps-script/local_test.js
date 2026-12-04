@@ -69,6 +69,16 @@ const code = fs.readFileSync(require('path').join(__dirname, 'Code.js'), 'utf8')
 const sandbox = { PropertiesService: propsSvc, CacheService: cacheSvc, UrlFetchApp: fetchStub,
   SpreadsheetApp, Logger, ContentService, HtmlService, console };
 vm.createContext(sandbox);
+// Эталонный HMAC через Node crypto — имитация Utilities GAS (Fintex-style)
+sandbox.Utilities = {
+  computeHmacSha256Signature: (value, key) => {
+    const k = Array.isArray(key) ? Buffer.from(key) : Buffer.from(String(key), 'utf8');
+    const v = Array.isArray(value) ? Buffer.from(value) : Buffer.from(String(value), 'utf8');
+    return Array.from(crypto.createHmac('sha256', k).update(v).digest());
+  },
+  newBlob: str => ({ getBytes: () => Array.from(Buffer.from(String(str), 'utf8')) }),
+  base64Decode: arr => Array.from(Buffer.from(String(arr), 'base64')),
+};
 vm.runInContext(code + '\n__x = { validateInitData, setToken, setAdmin, isAdmin, apiRules, apiAddRule, apiToggleRule, apiDelRule, apiViolations, apiPunishments, apiRevokePun, apiReview, apiReviewDecide, apiWhitelist, apiAddWhitelist, apiDelWhitelist, apiAnalytics, apiLog, handleMessage, doPost, doGet, analyzeText, signalScore, buildPlan, listRules, getConfig };', sandbox, { filename: 'Code.js' });
 const X = sandbox.__x;
 

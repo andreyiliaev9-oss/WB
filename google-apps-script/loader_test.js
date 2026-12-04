@@ -1,7 +1,7 @@
 // Тест loader.js: эмуляция Apps Script — каждое "выполнение" = новый vm-контекст,
 // состояние (Drive-файл, Properties) переживает выполнение.
 'use strict';
-const fs = require('fs'), vm = require('vm'), path = require('path');
+const fs = require('fs'), vm = require('vm'), crypto = require('crypto'), path = require('path');
 const DIR = path.join(__dirname);
 const loader = fs.readFileSync(path.join(DIR, 'loader.js'), 'utf8');
 const remoteCode = fs.readFileSync(path.join(DIR, 'Code.js'), 'utf8');
@@ -41,7 +41,11 @@ const shared = {
     const body = JSON.stringify({ content: Buffer.from(githubContent).toString('base64') });
     return { getResponseCode: () => githubStatus, getContentText: () => body };
   } },
-  Utilities: { base64Decode: s => Buffer.from(s, 'base64'), newBlob: data => ({ getDataAsString: () => Buffer.from(data).toString() }) },
+  Utilities: {
+    base64Decode: s => Array.from(Buffer.from(String(s), 'base64')),
+    newBlob: data => ({ getDataAsString: () => Buffer.from(data).toString(), getBytes: () => Array.from(Buffer.from(String(data), 'utf8')) }),
+    computeHmacSha256Signature: (value, key) => Array.from(crypto.createHmac('sha256', Buffer.from(String(key), 'utf8')).update(Buffer.from(String(value), 'utf8')).digest()),
+  },
   Logger: { log: (...a) => console.log('    LOG:', ...a) },
   ContentService: { createTextOutput: s => ({ text: s }) },
   HtmlService: {
@@ -86,14 +90,14 @@ ok(driveFiles['perspectiva_code_cache.js']._c.length > 1000, 'Drive-файл с 
 
 console.log('== C. Обновление: GitHub отдал новую версию ==');
 fetchLog = [];
-const newer = remoteCode.replace("var APP_VERSION = '6';", "var APP_VERSION = '7';");
+const newer = remoteCode.replace("var APP_VERSION = '7';", "var APP_VERSION = '8';");
 githubContent = newer;
 props.REMOTE_CODE_TS = String(Date.now() - 2 * 3600 * 1000); // час+ назад → пора обновиться
 delete cacheStore.pcode; // 10-минутный кэш тоже истёк
 let C = execution();
 const pageC = C.doGet({});
 ok(pageC.html === expectedHtml, 'панель по-прежнему верна');
-ok(C._impl.APP_VERSION === '7', 'версия обновилась до v7', 'v' + C._impl.APP_VERSION);
+ok(C._impl.APP_VERSION === '8', 'версия обновилась до v8', 'v' + C._impl.APP_VERSION);
 ok(fetchLog.length >= 1, 'GitHub запрошен (истёк час)');
 
 console.log('== D. GitHub недоступен → работает сохранённая копия ==');
@@ -103,7 +107,7 @@ props.REMOTE_CODE_TS = String(Date.now() - 2 * 3600 * 1000);
 let D = execution();
 const pageD = D.doGet({});
 ok(pageD && pageD.html === expectedHtml, 'fallback на Drive-копию при сбое GitHub');
-ok(D._impl.APP_VERSION === '7', 'версия осталась v7');
+ok(D._impl.APP_VERSION === '8', 'версия осталась v8');
 
 console.log('== E. initWebhook через загрузчик ==');
 githubStatus = 200; githubContent = remoteCode;

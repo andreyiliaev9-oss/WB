@@ -123,6 +123,16 @@ Telegram Mini App требует **HTTPS** и публичный URL. Вариа
 
 ---
 
+## 🚀 Быстрая установка (бесплатно, 5 минут — Google Apps Script)
+
+1. Откройте [`downloads/PERSPECTIVA-Code.gs`](downloads/PERSPECTIVA-Code.gs), скопируйте весь текст.
+2. [script.google.com](https://script.google.com) → «Новый проект» → вставьте в `Код.gs` → Сохранить.
+3. Вставьте токен бота в строку `CONFIG_BOT_TOKEN` (или добавьте Script Property `BOT_TOKEN` в настройках проекта).
+4. **Развернуть → Веб-приложение** («как: я», «доступ: все») → скопируйте ссылку `…/exec`.
+5. Откройте ссылку один раз — webhook и токен настроятся сами. BotFather → Menu Button → та же ссылка.
+
+Подробности и диагностика: [`google-apps-script/README_google.md`](google-apps-script/README_google.md).
+
 ## Развёртывание (бесплатно)
 
 Подробно — в [DEPLOY.md](DEPLOY.md). Коротко:
