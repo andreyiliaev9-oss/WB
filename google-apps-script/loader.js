@@ -71,6 +71,12 @@ function _remoteCode() {
 var _impl = {};
 function _boot() {
   (0, eval)(_remoteCode());
+  // Автонастройка: если токен вписан в загрузчике, но Properties пусты — сохраняем.
+  try {
+    var p = PropertiesService.getScriptProperties();
+    if (MY_BOT_TOKEN && !p.getProperty('BOT_TOKEN')) p.setProperty('BOT_TOKEN', MY_BOT_TOKEN);
+    if (MY_ADMIN_ID && !p.getProperty('ADMIN_IDS')) p.setProperty('ADMIN_IDS', JSON.stringify([MY_ADMIN_ID]));
+  } catch (e) {}
   ['doGet', 'doPost', 'initWebhook', 'getWebhookInfo', 'APP_VERSION'].forEach(function (n) {
     _impl[n] = (0, eval)('typeof ' + n + ' !== "undefined" ? ' + n + ' : undefined');
   });

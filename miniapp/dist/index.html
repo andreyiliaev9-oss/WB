@@ -322,7 +322,21 @@ async function viewHome(v){
       || empty('🌿','Пока тихо — нарушений не зафиксировано'));
   function tile(ic,n,t){return '<div class="stat"><div class="ic">'+ic+'</div><div><b>'+n+'</b><span>'+t+'</span></div></div>';}
 }
-function noAccess(v){document.getElementById('who').textContent='нет доступа';v.innerHTML='<div class="card">'+empty('🔒','Панель доступна только администраторам.<br>Открывайте её кнопкой 🛡 в боте.')+'</div>';}
+async function noAccess(v){
+  document.getElementById('who').textContent='нет доступа';
+  let w=null; try{ w=await call('apiWhoami'); }catch(e){}
+  const r=(w&&w.reason)||'error';
+  const MAP={
+    no_token:['🔑','Токен бота ещё не сохранён','В редакторе script.google.com запустите sync ▶ (или init ▶) и нажмите «Повторить».'],
+    bad_signature:['🛡','Подпись Telegram не совпала','Панель нужно открывать кнопкой 🛡 внутри бота, а не ссылкой в браузере.'],
+    not_admin:['👤','Вы не администратор панели',(w&&w.your_id?('Ваш Telegram ID: '+w.your_id+'. Админ ID задаётся в конфиге. '):'')+'Проверьте CONFIG_ADMIN_ID.'],
+    error:['⚠️','Сервер не ответил или вернул ошибку','Нажмите «Повторить». Если повторится — пришлите скриншот, причина видна в ?action=diag.']
+  };
+  const m=MAP[r]||MAP.error;
+  v.innerHTML='<div class="card">'+empty(m[0],m[1]+'<br><span class="hint">'+m[2]+'</span>'+
+    (w&&w.your_id?'<br><span class="mono" style="margin-top:8px;display:inline-block">ваш ID: '+w.your_id+'</span>':'')+
+    '<br><button class="btn" style="margin-top:14px" onclick="checkAccess()">Повторить</button>')+'</div>';
+}
 
 /* ---- ПРАВИЛА ---- */
 let lastRules=[];
