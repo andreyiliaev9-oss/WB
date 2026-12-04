@@ -1,118 +1,199 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="dark">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>PERSPECTIVA ANTI-SPAM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>PERSPECTIVA — Защита чата</title>
+<meta name="theme-color" content="#061c12" />
+<meta name="color-scheme" content="dark light" />
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  :root{
-    --bg:#0b1220; --panel:#141c2e; --panel2:#1c2740; --line:#253352;
-    --accent:#3d8bff; --accent2:#7c5cff; --text:#eaf0fb; --muted:#8496b5;
-    --ok:#3ecf6b; --warn:#ffb020; --orange:#ff8a3d; --bad:#ff5c6c;
-  }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0}
-  body{font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.45;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-  /* Шапка */
-  .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:11px;padding:12px 16px;background:linear-gradient(135deg,#16213c,#101a30 60%);border-bottom:1px solid var(--line)}
-  .logo{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 4px 14px rgba(61,139,255,.35)}
-  .top h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.4px}
-  .top .sub{font-size:11px;color:var(--muted)}
-  .top .badge{margin-left:auto;font-size:11px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);padding:4px 9px;border-radius:20px;white-space:nowrap}
-  main{padding:14px 14px 8px;max-width:760px;margin:0 auto}
-  /* Нижнее меню */
-  .tabbar{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;background:rgba(16,24,44,.97);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(8px)}
-  .tabbar button{flex:1;background:none;border:none;color:var(--muted);font-size:10px;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;cursor:pointer;border-radius:10px}
-  .tabbar button .ic{font-size:19px;line-height:1}
-  .tabbar button.active{color:var(--accent)}
-  .tabbar button.active .ic{transform:translateY(-1px) scale(1.12)}
-  /* Карточки */
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-  .card.tight{padding:12px}
-  h2{font-size:16px;margin:0 0 4px;font-weight:700}
-  .sec{display:flex;align-items:center;gap:8px;margin:18px 2px 10px}
-  .sec h2{margin:0}
-  .sec .cnt{font-size:12px;color:var(--muted);background:var(--panel2);padding:2px 8px;border-radius:10px}
-  .sec .sp{flex:1}
-  /* Кнопки */
-  button{font-family:inherit}
-  .btn{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;font-weight:600;font-size:14px;padding:11px 16px;border-radius:12px;cursor:pointer;box-shadow:0 4px 12px rgba(61,139,255,.3)}
-  .btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--text);box-shadow:none;font-weight:500}
-  .btn.danger{background:rgba(255,92,108,.14);border:1px solid rgba(255,92,108,.4);color:var(--bad);box-shadow:none;font-weight:600}
-  .btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
-  .btn.blk{width:100%}
-  /* Формы */
-  input,select,textarea{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 12px;font-size:15px;font-family:inherit;min-width:0;width:100%}
-  input:focus,select:focus{outline:none;border-color:var(--accent)}
-  label{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px}
-  /* Чипы */
-  .chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:600;white-space:nowrap}
-  .c-blue{background:rgba(61,139,255,.16);color:#6ea8ff}
-  .c-teal{background:rgba(62,207,171,.16);color:#3ecfab}
-  .c-amber{background:rgba(255,176,32,.16);color:var(--warn)}
-  .c-orange{background:rgba(255,138,61,.18);color:var(--orange)}
-  .c-red{background:rgba(255,92,108,.16);color:var(--bad)}
-  .c-gray{background:rgba(132,150,181,.14);color:var(--muted)}
-  .c-ok{background:rgba(62,207,107,.16);color:var(--ok)}
-  /* Статы */
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 14px;display:flex;gap:11px;align-items:center}
-  .stat .ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
-  .stat b{font-size:21px;display:block;line-height:1.1}
-  .stat span{font-size:11.5px;color:var(--muted)}
-  /* Список-карточки */
-  .item{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:9px}
-  .item .row1{display:flex;align-items:center;gap:8px}
-  .item .row1 b{font-size:14.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .item .row2{font-size:13px;color:var(--muted);margin-top:6px;word-break:break-word}
-  .item .row3{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;align-items:center}
-  .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:2px 7px;color:#9fc0ff;word-break:break-all}
-  .tm{font-size:11px;color:var(--muted);margin-left:auto;white-space:nowrap}
-  /* Переключатель */
-  .sw{appearance:none;-webkit-appearance:none;width:46px;height:27px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);position:relative;cursor:pointer;flex:none;transition:.2s}
-  .sw::after{content:'';position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:var(--muted);transition:.2s}
-  .sw:checked{background:rgba(62,207,107,.25);border-color:var(--ok)}
-  .sw:checked::after{left:20px;background:var(--ok)}
-  /* Сегменты серьёзности */
-  .seg{display:flex;gap:6px}
-  .seg button{flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:10px;padding:9px 0;font-size:14px;font-weight:700;cursor:pointer}
-  .seg button.on{color:#fff}
-  .seg button.on.s1{background:#2f6fd0;border-color:#2f6fd0}
-  .seg button.on.s2{background:#2a9d8f;border-color:#2a9d8f}
-  .seg button.on.s3{background:#c98a12;border-color:#c98a12}
-  .seg button.on.s4{background:#d96a2b;border-color:#d96a2b}
-  .seg button.on.s5{background:#d64550;border-color:#d64550}
-  /* Пустое состояние */
-  .empty{text-align:center;padding:34px 16px;color:var(--muted)}
-  .empty .e{font-size:38px;margin-bottom:8px}
-  /* Шпация загрузки */
-  .skel{height:64px;border-radius:14px;background:linear-gradient(100deg,var(--panel) 40%,var(--panel2) 50%,var(--panel) 60%);background-size:200% 100%;animation:p 1s infinite;margin-bottom:9px;border:1px solid var(--line)}
-  @keyframes p{to{background-position:-200% 0}}
-  /* Низкая панель (модалка) */
-  .sheet{position:fixed;inset:0;z-index:20;display:none}
-  .sheet.open{display:block}
-  .sheet .bd{position:absolute;inset:0;background:rgba(4,8,18,.6);backdrop-filter:blur(2px)}
-  .sheet .panel{position:absolute;left:0;right:0;bottom:0;background:var(--panel);border-radius:20px 20px 0 0;border:1px solid var(--line);border-bottom:none;padding:8px 16px calc(16px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;animation:up .22s}
-  @keyframes up{from{transform:translateY(60px);opacity:.4}}
-  .sheet .grab{width:40px;height:4px;border-radius:4px;background:var(--line);margin:4px auto 10px}
-  .sheet h3{margin:2px 0 4px;font-size:16px}
-  .grid-more{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;padding:6px 0}
-  .grid-more button{background:var(--panel2);border:1px solid var(--line);border-radius:14px;color:var(--text);padding:14px 4px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-family:inherit}
-  .grid-more .ic{font-size:22px}
-  /* Тост */
-  .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 18px;border-radius:14px;opacity:0;transition:.25s;z-index:30;font-size:13.5px;pointer-events:none;max-width:86vw;text-align:center}
-  .toast.show{opacity:1;transform:translateX(-50%)}
-  .bar{height:6px;border-radius:6px;background:var(--panel2);overflow:hidden;margin-top:7px}
-  .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--warn),var(--bad))}
-  .hint{font-size:12.5px;color:var(--muted)}
+/* PERSPECTIVA / Living Shield — визуальный контракт в стиле Fintex */
+:root{
+  --bg-canvas:#f4f5e8; --surface-1:#fbfdf0; --surface-2:#e4efd6; --surface-raised:#d8e9c3;
+  --border-subtle:#ccdcb7; --border-active:#7fa35a;
+  --text-primary:#183c24; --text-secondary:#4d6946; --text-muted:#627953;
+  --accent:#2c7338; --accent-soft:#deedc8; --accent-ink:#163b20;
+  --gold:#90651a; --gold-soft:#f4e7bc; --danger:#b43e45; --warn:#90651a;
+  --tabbar-bg:rgba(239,247,220,.96);
+  --surface-wash:linear-gradient(145deg,rgba(148,189,94,.13),transparent 65%);
+  --canvas-wash:radial-gradient(ellipse at 95% 0%,rgba(154,187,95,.2),transparent 50%);
+  --radius-card:24px; --radius-control:14px;
+  --shadow-card:0 8px 28px rgba(40,78,25,.05);
+  --ease-ui:cubic-bezier(.2,.7,.3,1);
+  color-scheme:light;
+}
+html.dark{
+  --bg-canvas:#061c12; --surface-1:#103522; --surface-2:#19452c; --surface-raised:#245635;
+  --border-subtle:#32603a; --border-active:#72964b;
+  --text-primary:#f5f8e9; --text-secondary:#c3d7ac; --text-muted:#a2bd8e;
+  --accent:#b4e77d; --accent-soft:#2b542c; --accent-ink:#163b20;
+  --gold:#e9c76d; --gold-soft:#49451f; --danger:#ffa69a; --warn:#e9c76d;
+  --tabbar-bg:rgba(15,51,31,.97);
+  --surface-wash:linear-gradient(140deg,rgba(104,162,50,.13),transparent 70%);
+  --canvas-wash:radial-gradient(ellipse at 100% 0%,rgba(107,145,38,.19),transparent 48%),radial-gradient(ellipse at 0% 75%,rgba(19,94,47,.19),transparent 60%);
+  --shadow-card:0 12px 32px rgba(0,16,6,.18),inset 0 1px 0 rgba(206,242,152,.04);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg-canvas);scroll-behavior:smooth}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;line-height:1.5;letter-spacing:-.015em;
+  background:var(--canvas-wash),var(--bg-canvas);background-attachment:fixed;color:var(--text-primary);
+  padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+body h1,body h2,body h3{letter-spacing:-.035em;line-height:1.2}
+body button,body input,body select,body textarea{font-family:inherit;-webkit-tap-highlight-color:transparent;transition:background-color .18s,border-color .18s,transform .18s var(--ease-ui)}
+body input,body select,body textarea{accent-color:var(--accent)}
+body input::placeholder,body textarea::placeholder{color:var(--text-muted);opacity:1}
+/* --- шапка --- */
+.top{display:flex;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 20px 14px}
+.orb{width:40px;height:40px;border-radius:14px;flex-shrink:0;background:linear-gradient(145deg,#b5d975,#5c9c42);color:#183f24;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:800}
+.wordmark{font-size:12px;font-weight:800;letter-spacing:.12em}
+.wordmark span{color:var(--text-muted);font-weight:450;letter-spacing:0;margin-left:7px;font-size:11px}
+.sub{font-size:11px;color:var(--text-muted)}
+.badge{margin-left:auto;font-size:11px;color:var(--text-muted);background:var(--surface-2);border:1px solid var(--border-subtle);padding:5px 10px;border-radius:20px;white-space:nowrap}
+main{padding:2px 20px 0;max-width:640px;margin:0 auto}
+/* --- hero --- */
+.hero{background:var(--surface-wash),var(--surface-1);border:1px solid var(--border-subtle);border-radius:var(--radius-card);box-shadow:var(--shadow-card);padding:18px 18px 16px;margin-bottom:14px}
+.hero-top{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.hero-label{font-size:11px;color:var(--text-muted);letter-spacing:.06em;text-transform:uppercase}
+.status{margin-left:auto;font-size:12px;font-weight:700;padding:5px 12px;border-radius:20px}
+.status.calm{background:var(--accent-soft);color:var(--accent)}
+html.dark .status.calm{color:#b4e77d}
+.status.alert{background:rgba(180,62,69,.14);color:var(--danger)}
+.hero-num{font-size:42px;font-weight:800;letter-spacing:-.05em;line-height:1}
+.hero-cap{font-size:12px;color:var(--text-secondary);margin-top:3px}
+/* --- карточки --- */
+.card{background:var(--surface-wash),var(--surface-1);border:1px solid var(--border-subtle);border-radius:var(--radius-card);box-shadow:var(--shadow-card);padding:16px;margin-bottom:12px}
+.card.tight{padding:13px}
+h2{font-size:22px;margin:0 0 4px;font-weight:700}
+.sec{display:flex;align-items:center;gap:9px;margin:20px 2px 10px}
+.sec h2{margin:0;font-size:20px}
+.sec .cnt{font-size:12px;color:var(--text-muted);background:var(--surface-2);padding:3px 9px;border-radius:12px}
+.sec .sp{flex:1}
+/* --- кнопки --- */
+.btn{background:var(--accent);border:none;color:var(--accent-ink);font-weight:700;font-size:14px;padding:12px 16px;border-radius:var(--radius-control);cursor:pointer}
+html.dark .btn{color:#163b20}
+.btn.ghost{background:var(--surface-2);border:1px solid var(--border-subtle);color:var(--text-primary);box-shadow:none;font-weight:600}
+.btn.danger{background:rgba(180,62,69,.13);border:1px solid rgba(180,62,69,.4);color:var(--danger);box-shadow:none;font-weight:700}
+.btn.sm{padding:8px 13px;font-size:13px;border-radius:12px}
+.btn.blk{width:100%}
+button:active{transform:scale(.97)}
+/* --- формы --- */
+input,select,textarea{background:var(--surface-2);border:1px solid var(--border-subtle);color:var(--text-primary);border-radius:var(--radius-control);padding:12px 13px;font-size:15px;min-width:0;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--border-active)}
+label{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);margin:13px 0 6px}
+/* --- чипы --- */
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.c-blue{background:rgba(90,140,200,.16);color:#5a8cc8}
+html.dark .c-blue{color:#8ab6e8}
+.c-teal{background:rgba(62,150,120,.16);color:#3e9678}
+html.dark .c-teal{color:#6ccfa8}
+.c-amber{background:var(--gold-soft);color:var(--gold)}
+.c-orange{background:rgba(190,110,40,.16);color:#be6e28}
+html.dark .c-orange{color:#f0a468}
+.c-red{background:rgba(180,62,69,.14);color:var(--danger)}
+.c-gray{background:rgba(120,130,110,.14);color:var(--text-muted)}
+.c-ok{background:var(--accent-soft);color:var(--accent)}
+html.dark .c-ok{color:#b4e77d}
+/* --- сетка статов --- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--surface-wash),var(--surface-1);border:1px solid var(--border-subtle);border-radius:20px;padding:14px 15px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow-card)}
+.stat .ic{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;background:var(--accent-soft)}
+.stat b{font-size:22px;display:block;line-height:1.1;letter-spacing:-.04em}
+.stat span{font-size:11.5px;color:var(--text-muted)}
+/* --- элементы списка --- */
+.item{background:var(--surface-wash),var(--surface-1);border:1px solid var(--border-subtle);border-radius:20px;padding:13px 14px;margin-bottom:10px;box-shadow:var(--shadow-card)}
+.item .row1{display:flex;align-items:center;gap:8px}
+.item .row1 b{font-size:15px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .row2{font-size:13px;color:var(--text-secondary);margin-top:6px;word-break:break-word}
+.item .row3{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;align-items:center}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:var(--surface-2);border:1px solid var(--border-subtle);border-radius:8px;padding:3px 8px;color:var(--text-secondary);word-break:break-all}
+.tm{font-size:11px;color:var(--text-muted);margin-left:auto;white-space:nowrap}
+/* --- переключатель --- */
+.sw{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:20px;background:var(--surface-2);border:1px solid var(--border-subtle);position:relative;cursor:pointer;flex:none;transition:.2s;margin:0}
+.sw::after{content:'';position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--text-muted);transition:.2s}
+.sw:checked{background:var(--accent-soft);border-color:var(--accent)}
+.sw:checked::after{left:22px;background:var(--accent)}
+/* --- сегменты --- */
+.seg{display:flex;gap:7px}
+.seg button{flex:1;border:1px solid var(--border-subtle);background:var(--surface-2);color:var(--text-muted);border-radius:var(--radius-control);padding:10px 0;font-size:14px;font-weight:700;cursor:pointer}
+.seg button.on{color:#fff;border-color:transparent}
+.seg button.on.s1{background:#4b8836}.seg button.on.s2{background:#2c7338}
+.seg button.on.s3{background:#90651a}.seg button.on.s4{background:#b4643e}
+.seg button.on.s5{background:#b43e45}
+/* --- пусто / загрузка --- */
+.empty{text-align:center;padding:36px 16px;color:var(--text-muted)}
+.empty .e{font-size:40px;margin-bottom:10px}
+.skel{height:66px;border-radius:20px;background:var(--surface-1);border:1px solid var(--border-subtle);opacity:.6;animation:p 1.1s infinite;margin-bottom:10px}
+@keyframes p{50%{opacity:.3}}
+/* --- таббар --- */
+.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;background:var(--tabbar-bg);border-top:1px solid var(--border-subtle);padding:7px 6px calc(7px + env(safe-area-inset-bottom));backdrop-filter:blur(14px)}
+.tabbar button{flex:1;background:none;border:none;color:var(--text-muted);font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;cursor:pointer;border-radius:12px}
+.tabbar button .ic{font-size:20px;line-height:1}
+.tabbar button.active{color:var(--accent)}
+/* --- модалка --- */
+.sheet{position:fixed;inset:0;z-index:20;display:none}
+.sheet.open{display:block}
+.sheet .bd{position:absolute;inset:0;background:rgba(6,20,12,.55);backdrop-filter:blur(3px)}
+.sheet .panel{position:absolute;left:0;right:0;bottom:0;background:var(--surface-1);border-radius:24px 24px 0 0;border:1px solid var(--border-subtle);border-bottom:none;padding:10px 20px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;animation:up .24s var(--ease-ui)}
+@keyframes up{from{transform:translateY(70px);opacity:.4}}
+.grab{width:42px;height:4px;border-radius:4px;background:var(--border-subtle);margin:4px auto 12px}
+.sheet h3{margin:2px 0 6px;font-size:18px}
+.grid-more{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:6px 0}
+.grid-more button{background:var(--surface-2);border:1px solid var(--border-subtle);border-radius:18px;color:var(--text-primary);padding:15px 4px;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer}
+.grid-more .ic{font-size:23px}
+/* --- тост --- */
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:var(--surface-raised);border:1px solid var(--border-active);color:var(--text-primary);padding:11px 19px;border-radius:16px;opacity:0;transition:.25s;z-index:30;font-size:13.5px;pointer-events:none;max-width:86vw;text-align:center;box-shadow:var(--shadow-card)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.bar{height:7px;border-radius:7px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,var(--gold),var(--danger))}
+.hint{font-size:12.5px;color:var(--text-muted)}
+/* --- вход-заставка --- */
+#splash{position:fixed;inset:0;z-index:40;background:var(--canvas-wash),var(--bg-canvas);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;transition:opacity .45s var(--ease-ui),visibility .45s}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+#splash .art{width:150px;height:150px;margin-bottom:22px;animation:float 3.2s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-9px)}}
+#splash .wordmark{font-size:13px}
+#splash h1{font-size:26px;margin:8px 0 6px;letter-spacing:-.04em}
+#splash .tag{color:var(--text-secondary);font-size:14px;max-width:300px}
+#splash .st{margin-top:26px;font-size:14px;color:var(--text-muted);display:flex;align-items:center;gap:9px}
+#splash .st .dot{width:9px;height:9px;border-radius:50%;background:var(--text-muted);animation:p 1s infinite}
+#splash .st.ok{color:var(--accent);font-weight:700}
+#splash .st.err{color:var(--danger);flex-direction:column;gap:8px;animation:none}
+#splash .st.err b{font-size:15px}
+#splash .st .mono2{font-family:ui-monospace,Menlo,monospace;background:var(--surface-2);border:1px solid var(--border-subtle);border-radius:9px;padding:5px 11px;font-size:13px;color:var(--text-primary)}
+#splash .btn{margin-top:8px}
 </style>
 </head>
 <body>
+
+<div id="splash">
+  <svg class="art" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sh1" x1="20" y1="18" x2="100" y2="105" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#b5d975"/><stop offset="1" stop-color="#2c7338"/>
+      </linearGradient>
+      <linearGradient id="sh2" x1="35" y1="30" x2="88" y2="92" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#deedc8"/><stop offset="1" stop-color="#4b8836"/>
+      </linearGradient>
+    </defs>
+    <path d="M60 8 L100 24 V58 C100 84 84 102 60 112 C36 102 20 84 20 58 V24 Z" fill="url(#sh1)"/>
+    <path d="M60 22 L88 33 V58 C88 77 76 91 60 99 C44 91 32 77 32 58 V33 Z" fill="url(#sh2)" opacity=".85"/>
+    <path d="M46 60 L56 71 L76 47" stroke="#163b20" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div class="wordmark">PERSPECTIVA <span>Защита сообщества</span></div>
+  <h1>Анти-спам панель</h1>
+  <div class="tag">Модерация группы «Екатеринбург — Перспективная» без ваших усилий</div>
+  <div class="st" id="splashSt"><span class="dot"></span> Проверяем доступ…</div>
+</div>
+
 <header class="top">
-  <div class="logo">🛡</div>
-  <div><h1>PERSPECTIVA</h1><div class="sub">Anti-Spam · панель модерации</div></div>
-  <span class="badge" id="who">…</span>
+  <div class="orb">P</div>
+  <div>
+    <div class="wordmark">PERSPECTIVA <span>Anti-Spam</span></div>
+    <div class="sub" id="who">…</div>
+  </div>
+  <span class="badge" id="ver">v?</span>
 </header>
 <main id="view"></main>
 <nav class="tabbar" id="tabbar"></nav>
@@ -128,22 +209,16 @@ if (tg) { tg.ready(); tg.expand(); }
 const initData = tg ? tg.initData : (new URLSearchParams(location.search).get('initData') || '');
 
 const TABS = {
-  home:       {ic:'🏠', t:'Главная'},
-  rules:      {ic:'📋', t:'Правила'},
-  violations: {ic:'🚫', t:'Нарушения'},
-  punishments:{ic:'⚖️', t:'Наказания'},
-  review:     {ic:'🔍', t:'Проверка'},
-  whitelist:  {ic:'✅', t:'Исключения'},
-  analytics:  {ic:'📊', t:'Аналитика'},
-  admins:     {ic:'👮', t:'Админы'},
-  log:        {ic:'🕓', t:'Журнал'},
+  home:{ic:'🏠',t:'Главная'}, rules:{ic:'📋',t:'Правила'}, violations:{ic:'🚫',t:'Нарушения'},
+  punishments:{ic:'⚖️',t:'Наказания'}, review:{ic:'🔍',t:'Проверка'}, whitelist:{ic:'✅',t:'Исключения'},
+  analytics:{ic:'📊',t:'Аналитика'}, admins:{ic:'👮',t:'Админы'}, log:{ic:'🕓',t:'Журнал'},
 };
 const PRIMARY = ['home','rules','violations','punishments'];
 const MORE = ['review','whitelist','analytics','admins','log'];
-const ACT = {delete:'Удаление', warn:'Предупреждение', mute:'Мут', ban:'Бан', notify:'Уведомление', none:'—'};
+const ACT = {delete:'Удаление',warn:'Предупреждение',mute:'Мут',ban:'Бан',notify:'Уведомление',none:'—'};
 const SEVC = {1:'c-blue',2:'c-teal',3:'c-amber',4:'c-orange',5:'c-red'};
 
-function call(fn, ...args){ return new Promise((res,rej)=>{ google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](initData, ...args); }); }
+function call(fn,...args){return new Promise((res,rej)=>{google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](initData,...args);});}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2400);}
 function esc(s){return (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fmt(d){if(!d)return '—';try{return new Date(d).toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return d}}
@@ -152,7 +227,35 @@ function actChip(a){const m={delete:'c-blue',warn:'c-amber',mute:'c-orange',ban:
 function skeleton(){return '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';}
 function empty(e,t,btn){return '<div class="empty"><div class="e">'+e+'</div><div>'+t+'</div>'+(btn||'')+'</div>';}
 
-/* ---- нижнее меню ---- */
+/* ---- вход-заставка: точная диагностика доступа ---- */
+function splash(msg,cls){
+  const st=document.getElementById('splashSt');
+  st.className='st'+(cls?' '+cls:'');
+  st.innerHTML=msg;
+}
+async function checkAccess(first){
+  splash('<span class="dot"></span> Проверяем доступ…');
+  let w;
+  try{ w=await call('apiWhoami'); }catch(e){ splash('<b>Ошибка связи</b><span class="mono2">'+esc(e&&e.message||e)+'</span><button class="btn sm" onclick="checkAccess()">Проверить снова</button>','err'); return; }
+  if(w&&w.ok){
+    splash('✅ Доступ разрешён · админ '+w.id,'ok');
+    document.getElementById('who').textContent='админ · '+w.id;
+    if(window.Telegram&&tg){try{tg.setHeaderColor&&tg.setHeaderColor('secondary_bg_color');}catch(e){}}
+    setTimeout(()=>{document.getElementById('splash').classList.add('hide');
+      const h=(location.hash||'#home').slice(1);load(TABS[h]?h:'home');},first?650:150);
+  } else {
+    const r=(w&&w.reason)||'unknown';
+    let txt,hint;
+    if(r==='no_token'){txt='Токен бота не настроен';hint='В редакторе Apps Script запустите функцию init → ▶, затем откройте панель снова.';}
+    else if(r==='bad_signature'){txt='Подпись Telegram не совпала';hint='Открывайте панель кнопкой 🛡 внутри бота, а не по ссылке в браузере.';}
+    else if(r==='not_admin'){txt='Вы не администратор этой панели';hint=(w.your_id?('Ваш ID: '+w.your_id+'. '):'')+'Админ задаётся функцией setAdmin(ID) в редакторе.';}
+    else {txt='Доступ запрещён';hint='Причина: '+esc(r);}
+    splash('<b>⛔ '+txt+'</b><span class="hint">'+hint+'</span>'+(w&&w.your_id?'<span class="mono2">ваш ID: '+w.your_id+'</span>':'')+'<button class="btn sm" onclick="checkAccess()">Проверить снова</button>','err');
+    document.getElementById('who').textContent='нет доступа';
+  }
+}
+
+/* ---- таббар ---- */
 function renderTabbar(active){
   const bar=document.getElementById('tabbar');bar.innerHTML='';
   PRIMARY.concat(['__more']).forEach(id=>{
@@ -170,8 +273,15 @@ function renderTabbar(active){
 }
 function openMore(){
   openSheet('<div class="grab"></div><h3>Все разделы</h3><div class="grid-more">'+
-    MORE.map(id=>'<button onclick="closeSheet();go(\''+id+'\')"><span class="ic">'+TABS[id].ic+'</span>'+TABS[id].t+'</button>').join('')+'</div>');
+    MORE.map(id=>'<button onclick="closeSheet();go(\''+id+'\')"><span class="ic">'+TABS[id].ic+'</span>'+TABS[id].t+'</button>').join('')+
+    '<button onclick="toggleTheme()"><span class="ic">'+(document.documentElement.classList.contains('dark')?'☀️':'🌙')+'</span>Тема</button></div>');
 }
+function toggleTheme(){
+  document.documentElement.classList.toggle('dark');
+  try{localStorage.setItem('persp_theme',document.documentElement.classList.contains('dark')?'dark':'light');}catch(e){}
+  closeSheet();
+}
+try{if(localStorage.getItem('persp_theme')==='light')document.documentElement.classList.remove('dark');}catch(e){}
 function go(id){location.hash=id;load(id);}
 function load(id){
   renderTabbar(id);window.scrollTo(0,0);
@@ -186,7 +296,7 @@ function closeSheet(){document.getElementById('sheet').classList.remove('open');
 function confirmSheet(title,text,btn,onok){
   window._cfm=onok;
   openSheet('<div class="grab"></div><h3>'+esc(title)+'</h3><div class="hint" style="margin-bottom:14px">'+esc(text)+'</div>'+
-    '<div style="display:flex;gap:9px"><button class="btn ghost" style="flex:1" onclick="closeSheet()">Отмена</button>'+
+    '<div style="display:flex;gap:10px"><button class="btn ghost" style="flex:1" onclick="closeSheet()">Отмена</button>'+
     '<button class="btn danger" style="flex:1" onclick="closeSheet();window._cfm()">'+esc(btn)+'</button></div>');
 }
 
@@ -195,19 +305,22 @@ async function viewHome(v){
   const [a,e]=await Promise.all([call('apiAnalytics'),call('apiLog')]);
   if(!a||!a.ok){return noAccess(v);}
   const st=a.stats||{};
-  const muted=(st.muted_now||0)+(st.banned_now||0);
+  const today=new Date().toISOString().slice(0,10);
+  const todayV=(e&&e.events||[]).filter(x=>String(x.ts||'').slice(0,10)===today&&/наруш|спам|флуд|ИИ/i.test(x.type||'')).length;
   v.innerHTML=
-    '<div class="sec"><h2>Сводка</h2></div>'+
+    '<div class="hero"><div class="hero-top"><span class="hero-label">Состояние чата</span>'+
+      '<span class="status '+(todayV?'alert':'calm')+'">'+(todayV?'⚠ '+todayV+' за сегодня':'Всё спокойно')+'</span></div>'+
+      '<div class="hero-num">'+(st.users||0)+'</div><div class="hero-cap">участников под защитой</div></div>'+
     '<div class="grid2">'+
-      tile('👥','#2f6fd0',st.users||0,'участников')+
-      tile('📋','#2a9d8f',st.rules||0,'активных правил')+
-      tile('🚫','#c98a12',st.violations_total||0,'нарушений')+
-      tile('🔇','#d64550',muted,'в муте/бане')+
+      tile('📋',st.rules||0,'активных правил')+
+      tile('🚫',st.violations_total||0,'нарушений всего')+
+      tile('🔇',(st.muted_now||0),'в муте')+
+      tile('⛔',(st.banned_now||0),'в бане')+
     '</div>'+
     '<div class="sec"><h2>События</h2><span class="sp"></span><button class="btn ghost sm" onclick="go(\'log\')">Весь журнал</button></div>'+
     ((e&&e.events||[]).slice(0,8).map(ev=>'<div class="item tight"><div class="row1"><b>'+esc(ev.type)+'</b><span class="tm">'+fmt(ev.ts)+'</span></div><div class="row2">'+esc(ev.details||'')+'</div></div>').join('')
-      || empty('🌤','Пока тихо — нарушений не зафиксировано'));
-  function tile(ic,color,n,t){return '<div class="stat"><div class="ic" style="background:'+color+'22">'+ic+'</div><div><b>'+n+'</b><span>'+t+'</span></div></div>';}
+      || empty('🌿','Пока тихо — нарушений не зафиксировано'));
+  function tile(ic,n,t){return '<div class="stat"><div class="ic">'+ic+'</div><div><b>'+n+'</b><span>'+t+'</span></div></div>';}
 }
 function noAccess(v){document.getElementById('who').textContent='нет доступа';v.innerHTML='<div class="card">'+empty('🔒','Панель доступна только администраторам.<br>Открывайте её кнопкой 🛡 в боте.')+'</div>';}
 
@@ -219,7 +332,7 @@ async function viewRules(v){
   lastRules=r.rules||[];
   v.innerHTML='<div class="sec"><h2>Правила</h2><span class="cnt">'+lastRules.length+'</span><span class="sp"></span>'+
     '<button class="btn sm" onclick="ruleForm()">＋ Правило</button></div>'+
-    (lastRules.length?lastRules.map(ruleCard).join(''):empty('📋','Правил ещё нет.<br>Создайте первое — и бот начнёт фильтровать.','<br><button class="btn" style="margin-top:12px" onclick="ruleForm()">＋ Создать правило</button>'));
+    (lastRules.length?lastRules.map(ruleCard).join(''):empty('📋','Правил ещё нет.<br>Создайте первое — и бот начнёт фильтровать.','<br><button class="btn" style="margin-top:14px" onclick="ruleForm()">＋ Создать правило</button>'));
 }
 function ruleCard(r){
   return '<div class="item"><div class="row1"><b>'+esc(r.name)+'</b>'+
@@ -264,7 +377,7 @@ async function viewViolations(v){
   if(!r||!r.ok){return noAccess(v);}
   lastViol=r.violations||[];
   v.innerHTML='<div class="sec"><h2>Нарушения</h2><span class="cnt">'+lastViol.length+'</span></div>'+
-    '<input id="vq" placeholder="🔎 Поиск по ID или тексту…" oninput="renderViol()" style="margin-bottom:10px" />'+
+    '<input id="vq" placeholder="🔎 Поиск по ID или тексту…" oninput="renderViol()" style="margin-bottom:11px" />'+
     '<div id="vlist"></div>';
   renderViol();
 }
@@ -273,7 +386,7 @@ function renderViol(){
   const rows=lastViol.filter(x=>!q||String(x.user_id).includes(q)||String(x.message_text||'').toLowerCase().includes(q));
   document.getElementById('vlist').innerHTML=rows.slice(0,120).map(x=>
     '<div class="item"><div class="row1"><b>👤 '+x.user_id+'</b><span class="tm">'+fmt(x.created_at)+'</span></div>'+
-    '<div class="row3">'+actChip(String(x.action_taken||'').split(',')[0].trim().toLowerCase().includes('бан')?'ban':String(x.action_taken||'').toLowerCase().includes('мут')?'mute':'delete')+'</div>'+
+    '<div class="row3"><span class="chip c-gray">'+esc(x.action_taken||'действие')+'</span></div>'+
     '<div class="row2">'+esc((x.message_text||'').slice(0,160))+'</div></div>').join('')||empty('🚫','Нарушений не найдено');
 }
 
@@ -286,7 +399,7 @@ async function viewPunishments(v){
     (rows.map(x=>{
       const active=x.revoked!=1;
       const ic={mute:'🔇',ban:'⛔',warning:'⚠️'}[x.type]||'⚖️';
-      return '<div class="item"><div class="row1"><b>'+ic+' '+{mute:'Мут',ban:'Бан',warning:'Предупреждение'}[x.type]+'</b>'+
+      return '<div class="item"><div class="row1"><b>'+ic+' '+({mute:'Мут',ban:'Бан',warning:'Предупреждение'}[x.type]||x.type)+'</b>'+
         '<span class="chip '+(active?'c-red':'c-gray')+'">'+(active?'активно':'отменено')+'</span></div>'+
         '<div class="row2">👤 '+x.user_id+' · '+esc(x.reason||'')+'</div>'+
         '<div class="row2">'+fmt(x.created_at)+(x.expires_at?' → до '+fmt(x.expires_at):'')+'</div>'+
@@ -301,7 +414,7 @@ async function viewReview(v){
   if(!r||!r.ok){return noAccess(v);}
   const rows=(r.reviews||[]).reverse();
   v.innerHTML='<div class="sec"><h2>Подозрительные</h2><span class="cnt">'+rows.length+'</span></div>'+
-    '<div class="hint" style="margin:0 2px 10px">Сообщения, которые ИИ пометил как возможный спам. Ваша вердикт обучает статистику.</div>'+
+    '<div class="hint" style="margin:0 2px 11px">Сообщения, которые ИИ пометил как возможный спам. Ваш вердикт — финальный.</div>'+
     (rows.map(x=>
       '<div class="item"><div class="row1"><b>👤 '+x.user_id+'</b><span class="tm">'+fmt(x.created_at)+'</span></div>'+
       '<div class="row2">'+esc((x.message_text||'').slice(0,180))+'</div>'+
@@ -318,10 +431,10 @@ async function viewWhitelist(v){
   const r=await call('apiWhitelist');
   if(!r||!r.ok){return noAccess(v);}
   const rows=(r.whitelist||[]).reverse();
-  v.innerHTML='<div class="sec"><h2>Белый список</h2><span class="cnt">'+rows.length+'</span></div>'+
+  v.innerHTML='<div class="sec"><h2>Исключения</h2><span class="cnt">'+rows.length+'</span></div>'+
     '<div class="card tight"><label style="margin-top:0">ID пользователя</label><input id="wl_id" type="number" placeholder="например 8141670312" />'+
     '<label>Заметка</label><input id="wl_note" placeholder="кто это (модератор, друг…)" />'+
-    '<div style="height:12px"></div><button class="btn blk" onclick="addWL()">Добавить в исключения</button></div>'+
+    '<div style="height:13px"></div><button class="btn blk" onclick="addWL()">Добавить в исключения</button></div>'+
     (rows.map(x=>'<div class="item"><div class="row1"><b>✅ '+x.user_id+'</b><button class="btn danger sm" onclick="delWL('+x.user_id+')">✕</button></div>'+
       (x.note?'<div class="row2">'+esc(x.note)+'</div>':'')+'</div>').join('')||empty('✅','Список пуст'));
 }
@@ -339,13 +452,13 @@ async function viewAnalytics(v){
   if(!r||!r.ok){return noAccess(v);}
   const st=r.stats||{};
   v.innerHTML='<div class="sec"><h2>Аналитика</h2></div><div class="grid2">'+
-    '<div class="stat"><div class="ic" style="background:#2f6fd022">👥</div><div><b>'+(st.users||0)+'</b><span>участников</span></div></div>'+
-    '<div class="stat"><div class="ic" style="background:#2a9d8f22">📋</div><div><b>'+(st.rules||0)+'</b><span>активных правил</span></div></div>'+
-    '<div class="stat"><div class="ic" style="background:#c98a1222">🚫</div><div><b>'+(st.violations_total||0)+'</b><span>всего нарушений</span></div></div>'+
-    '<div class="stat"><div class="ic" style="background:#d6455022">⛔</div><div><b>'+(st.banned_now||0)+'</b><span>в бане</span></div></div>'+
-    '<div class="stat"><div class="ic" style="background:#ff8a3d22">🔇</div><div><b>'+(st.muted_now||0)+'</b><span>в муте</span></div></div></div>'+
+    '<div class="stat"><div class="ic">👥</div><div><b>'+(st.users||0)+'</b><span>участников</span></div></div>'+
+    '<div class="stat"><div class="ic">📋</div><div><b>'+(st.rules||0)+'</b><span>активных правил</span></div></div>'+
+    '<div class="stat"><div class="ic">🚫</div><div><b>'+(st.violations_total||0)+'</b><span>нарушений</span></div></div>'+
+    '<div class="stat"><div class="ic">⛔</div><div><b>'+(st.banned_now||0)+'</b><span>в бане</span></div></div>'+
+    '<div class="stat"><div class="ic">🔇</div><div><b>'+(st.muted_now||0)+'</b><span>в муте</span></div></div></div>'+
     '<div class="card"><div class="row1"><b>🤖 ИИ-анализатор</b><span class="chip c-ok">'+esc(st.ai||'local')+'</span></div>'+
-    '<div class="row2 hint">Локальные эвристики: работает бесплатно, без внешних API. Спам-скор 0.55+ → удаление и предупреждение, 0.45–0.55 → уведомление админу.</div></div>';
+    '<div class="row2 hint">Локальные эвристики: бесплатно, без внешних API. Скор 0.55+ → удаление и предупреждение, 0.45–0.55 → уведомление админу.</div></div>';
 }
 
 /* ---- АДМИНЫ ---- */
@@ -353,8 +466,8 @@ async function viewAdmins(v){
   const r=await call('apiAdmins');
   if(!r||!r.ok){return noAccess(v);}
   v.innerHTML='<div class="sec"><h2>Администраторы</h2></div>'+
-    (r.admins||[]).map(a=>'<div class="item"><div class="row1"><b>👮 '+a.user_id+'</b><span class="chip c-blue">'+esc(a.role)+'</span></div></div>').join('')+
-    '<div class="hint" style="margin:4px 2px">Кто добавлен функцией setAdmin / init. Управление правами — в коде проекта.</div>';
+    (r.admins||[]).map(a=>'<div class="item"><div class="row1"><b>👮 '+a.user_id+'</b><span class="chip c-ok">'+esc(a.role)+'</span></div></div>').join('')+
+    '<div class="hint" style="margin:4px 2px">Кто добавлен функцией setAdmin / init. Управление правами — в редакторе проекта.</div>';
 }
 
 /* ---- ЖУРНАЛ ---- */
@@ -368,12 +481,8 @@ async function viewLog(v){
 }
 
 /* ---- старт ---- */
-call('apiAdmins').then(a=>{
-  if(a&&a.ok){document.getElementById('who').textContent='админ · '+(((a.admins||[])[0]||{}).user_id||'');}
-  else return noAccess(document.getElementById('view'));
-  const h=(location.hash||'#home').slice(1);
-  load(TABS[h]?h:'home');
-}).catch(()=>noAccess(document.getElementById('view')));
+call('apiAnalytics').then(a=>{ if(a&&a.ok){const el=document.getElementById('ver');if(el)el.textContent='v'+(window.APP_VERSION||'?');} });
+checkAccess(true);
 </script>
 </body>
 </html>
